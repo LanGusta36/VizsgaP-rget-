@@ -332,7 +332,350 @@
 
         .topic-title {
             font-size: 14px;
-            </script>
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: color 0.15s ease;
+        }
+
+        .topic-row.unlearned .topic-title {
+            color: var(--text-muted);
+        }
+
+        /* Badges */
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+        }
+
+        .badge.new {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge.done-today {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        /* Textarea & Footer Tools */
+        textarea {
+            width: 100%;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 13px;
+            min-height: 110px;
+            margin-bottom: 14px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+        }
+
+        .footer-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 540px) {
+            .today-item { flex-direction: column; align-items: flex-start; }
+            .today-item button { width: 100%; justify-content: center; }
+            .progress-wrapper { width: 100%; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="logo-icon">⚡</div>
+            <div>
+                <h1>TételPulse</h1>
+                <p>Prioritás-alapú napi tételismétlő</p>
+            </div>
+        </div>
+        <div class="progress-wrapper">
+            <div class="progress-label">
+                <span>Megtanult tételek</span>
+                <span id="progressText"><strong>0</strong> / 0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mai ismétlés kártya -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">🎯 Mai ismétlési adag</div>
+            <div class="controls">
+                <div class="input-group">
+                    <label for="dailyCount">Napi limit:</label>
+                    <input type="number" id="dailyCount" value="3" min="1" max="50">
+                </div>
+                <button class="primary" onclick="generateDaily()">↻ Újrasorsolás</button>
+            </div>
+        </div>
+        <div id="todayList"></div>
+    </div>
+
+    <!-- Összes tétel lista -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📚 Tételsor (pipáld ki, ameddig eljutottál)</div>
+        </div>
+        <div id="allTopicsList"></div>
+    </div>
+
+    <!-- Beillesztés és Mentés/Betöltés -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">➕ Tételek hozzáadása & Szinkron</div>
+        </div>
+        <textarea id="bulkInput" placeholder="Illeszd be a tételeket soronként..."></textarea>
+        <div class="controls">
+            <button class="primary" onclick="importTopics()">+ Hozzáadás a listához</button>
+        </div>
+        <div class="footer-bar">
+            <div class="controls">
+                <button class="secondary" onclick="exportData()">⬇ Állás mentése (JSON)</button>
+                <button class="secondary" onclick="document.getElementById('fileInput').click()">⬆ Állás betöltése</button>
+                <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importData(event)">
+            </div>
+            <button class="danger-ghost" onclick="clearAll()">🗑 Összes törlése</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let topics = JSON.parse(localStorage.getItem('tetelPulse_topics')) || [];
+    let dailySelection = JSON.parse(localStorage.getItem('tetelPulse_daily')) || [];
+
+    if (topics.length === 0) {
+        document.getElementById('bulkInput').value = `1. A szolgáltatásmarketing specialitásai, a 7P
+2. Sztenderdizálás és adaptálás
+3. Minőségmenedzsment a szolgáltatásoknál
+4. Márkamenedzsment
+5. A kapacitások marketingje
+6. Folyamatok menedzselése
+7. A frontvonal marketingje
+8. Panaszok kezelése,
+9. Aktív ügyfélpolitika
+10. Tárgyiasítás
+11. Kapcsolatmarketing, belső marketing
+12. A nonbusiness szolgáltatások sajátosságai`;
+    }
+
+    function save() {
+        localStorage.setItem('tetelPulse_topics', JSON.stringify(topics));
+        localStorage.setItem('tetelPulse_daily', JSON.stringify(dailySelection));
+        render();
+    }
+
+    function importTopics() {
+        const raw = document.getElementById('bulkInput').value;
+        const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        
+        lines.forEach((line, idx) => {
+            if (!topics.some(t => t.title === line)) {
+                topics.push({
+                    id: Date.now() + idx + Math.random(),
+                    title: line,
+                    learned: false,
+                    lastReviewed: null,
+                    reviewCount: 0
+                });
+            }
+        });
+        document.getElementById('bulkInput').value = '';
+        save();
+    }
+
+    function toggleLearned(id) {
+        const topic = topics.find(t => t.id === id);
+        if (topic) {
+            topic.learned = !topic.learned;
+            if (!topic.learned) {
+                dailySelection = dailySelection.filter(dId => dId !== id);
+            }
+            save();
+        }
+    }
+
+    function generateDaily() {
+        const count = parseInt(document.getElementById('dailyCount').value) || 3;
+        const activeTopics = topics.filter(t => t.learned);
+
+        if (activeTopics.length === 0) {
+            alert("Pipálj ki legalább egy megtanult tételt az alsó listában!");
+            return;
+        }
+
+        const sorted = [...activeTopics].sort((a, b) => {
+            const timeA = a.lastReviewed ? new Date(a.lastReviewed).getTime() : 0;
+            const timeB = b.lastReviewed ? new Date(b.lastReviewed).getTime() : 0;
+            
+            const dayA = Math.floor(timeA / (1000 * 60 * 60 * 24));
+            const dayB = Math.floor(timeB / (1000 * 60 * 60 * 24));
+
+            if (dayA === dayB) {
+                return Math.random() - 0.5;
+            }
+            return dayA - dayB;
+        });
+
+        dailySelection = sorted.slice(0, count).map(t => t.id);
+        save();
+    }
+
+    function markReviewed(id) {
+        const topic = topics.find(t => t.id === id);
+        if (topic) {
+            topic.lastReviewed = new Date().toISOString();
+            topic.reviewCount += 1;
+            dailySelection = dailySelection.filter(dId => dId !== id);
+            save();
+        }
+    }
+
+    function getStatusInfo(t) {
+        if (!t.learned) return { text: 'Még nem tanult', cls: '' };
+        if (!t.lastReviewed) return { text: 'Új • Még nem ismételt', cls: 'new' };
+        
+        const date = new Date(t.lastReviewed);
+        const today = new Date();
+        const diffDays = Math.floor(Math.abs(today - date) / (1000 * 60 * 60 * 24));
+
+        if (date.toDateString() === today.toDateString()) {
+            return { text: `Ma ismételve (${t.reviewCount}x)`, cls: 'done-today' };
+        }
+        if (diffDays === 1) {
+            return { text: `Tegnap ismételve (${t.reviewCount}x)`, cls: '' };
+        }
+        return { text: `${diffDays} napja ismételve (${t.reviewCount}x)`, cls: '' };
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ topics, dailySelection }, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `tetelpulse_mentes_${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (Array.isArray(parsed.topics)) {
+                    topics = parsed.topics;
+                    dailySelection = parsed.dailySelection || [];
+                    save();
+                }
+            } catch (err) {
+                alert("Hibás fájlformátum!");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function clearAll() {
+        if (confirm("Biztosan törlöd az összes tételt és az eddigi statisztikákat?")) {
+            topics = [];
+            dailySelection = [];
+            save();
+        }
+    }
+
+    function render() {
+        // Progress bar frissítése
+        const learnedCount = topics.filter(t => t.learned).length;
+        const totalCount = topics.length;
+        const pct = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0;
+        document.getElementById('progressText').innerHTML = `<strong>${learnedCount}</strong> / ${totalCount} (${pct}%)`;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+
+        // Mai lista
+        const todayEl = document.getElementById('todayList');
+        const selectedTopics = dailySelection
+            .map(id => topics.find(t => t.id === id))
+            .filter(Boolean);
+
+        if (selectedTopics.length === 0) {
+            todayEl.innerHTML = `<div class="empty-state">Minden mai tétel kész, vagy még nem sorsoltál.<br>Kattints a <b>↻ Újrasorsolás</b> gombra!</div>`;
+        } else {
+            todayEl.innerHTML = selectedTopics.map(t => {
+                const status = getStatusInfo(t);
+                return `
+                    <div class="today-item">
+                        <div>
+                            <div class="topic-title">${t.title}</div>
+                            <div class="today-meta">
+                                <span>${status.text}</span>
+                            </div>
+                        </div>
+                        <button class="success-btn" onclick="markReviewed(${t.id})">✓ Elismételtem</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Összes tétel
+        const allEl = document.getElementById('allTopicsList');
+        if (topics.length === 0) {
+            allEl.innerHTML = `<div class="empty-state">Még üres a lista. Illeszd be lent a tételeket!</div>`;
+        } else {
+            allEl.innerHTML = topics.map(t => {
+                const status = getStatusInfo(t);
+                return `
+                    <div class="topic-row ${t.learned ? '' : 'unlearned'}">
+                        <label class="topic-left">
+                            <input type="checkbox" class="checkbox-custom" ${t.learned ? 'checked' : ''} onchange="toggleLearned(${t.id})">
+                            <span class="topic-title">${t.title}</span>
+                        </label>
+                        <span class="badge ${status.cls}">${status.text}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    render();
+</script>
 
 </body>
 </html>
