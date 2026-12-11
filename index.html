@@ -463,17 +463,32 @@
       ).join('') +
       `<button class="tab-add" onclick="addSubject()">+ Új tárgy</button>`;
 
-    // Vizsga visszaszámláló + javasolt tempó
+   // Vizsga visszaszámláló + napi 1 új tétel tempó kalkulátor
     document.getElementById('examDate').value = s.examDate || '';
     const examEl = document.getElementById('examInfo');
     if (s.examDate) {
       const todayMid = new Date(); todayMid.setHours(0,0,0,0);
       const target = new Date(s.examDate + 'T00:00:00');
       const daysLeft = Math.ceil((target - todayMid) / 86400000);
+      const remaining = s.list.length - okCnt;
+
       if (daysLeft > 0) {
-        const suggested = Math.max(1, Math.ceil((s.list.length * 2) / daysLeft));
+        let paceText = '';
+        if (remaining > 0) {
+          const bufferDays = daysLeft - remaining;
+          if (bufferDays > 0) {
+            paceText = `Napi 1 új tétellel még <strong style="color:var(--success)">${bufferDays} tiszta ismétlőnapod</strong> marad (${remaining} új van hátra)`;
+          } else if (bufferDays === 0) {
+            paceText = `Napi 1 új tétellel <strong style="color:var(--warning)">pont a vizsga előtti nap</strong> érsz a végére (${remaining} új van hátra)`;
+          } else {
+            paceText = `Napi 1 új tétellel <strong style="color:#f87171">${Math.abs(bufferDays)} nappal kevesebb</strong> idő van, mint a hátralévő ${remaining} új tétel`;
+          }
+        } else {
+          const rounds = Math.floor((daysLeft * (s.limit || 3)) / Math.max(1, s.list.length));
+          paceText = `Minden tétel kész! A napi ${s.limit || 3} ismétléssel még <strong style="color:var(--success)">~${rounds}x körbeérsz</strong>`;
+        }
         examEl.innerHTML = `<span class="exam-badge ${daysLeft <= 3 ? 'urgent' : ''}">⏳ ${daysLeft} nap a vizsgáig</span>
-          <span style="color:var(--muted)">Javasolt napi ismétlés (2 körhöz): <strong style="color:var(--text)">${suggested} tétel/nap</strong></span>`;
+          <span style="color:var(--muted)">${paceText}</span>`;
       } else if (daysLeft === 0) {
         examEl.innerHTML = `<span class="exam-badge urgent">🔥 Ma van a vizsga! Hajrá!</span>`;
       } else {
