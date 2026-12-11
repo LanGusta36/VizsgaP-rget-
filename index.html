@@ -2,7 +2,10 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08080b">
 <title>TételPulse</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
@@ -23,7 +26,7 @@
     --fire: #f97316;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -34,7 +37,7 @@
       radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 22px 22px;
     color: var(--text);
-    padding: 28px 16px 64px;
+    padding: 24px 16px 64px;
     line-height: 1.5;
     min-height: 100vh;
     transition: background-image 0.4s ease;
@@ -47,18 +50,18 @@
   /* Header */
   header {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 22px; flex-wrap: wrap; gap: 16px;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 16px;
   }
-  .logo { display: flex; align-items: center; gap: 13px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
   .logo-box {
     width: 40px; height: 40px; border-radius: 11px;
     background: linear-gradient(135deg, var(--accent), #a855f7);
     display: flex; align-items: center; justify-content: center;
     font-weight: bold; font-size: 19px;
     box-shadow: 0 4px 20px var(--accent-glow);
-    transition: background 0.3s, box-shadow 0.3s;
+    flex-shrink: 0;
   }
-  h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
   .sub { font-size: 12px; color: var(--muted); }
   .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
@@ -68,6 +71,7 @@
     backdrop-filter: blur(12px);
     padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
     color: var(--muted); transition: all 0.25s ease;
+    white-space: nowrap;
   }
   .streak-pill.active {
     border-color: rgba(249, 115, 22, 0.45);
@@ -85,17 +89,22 @@
     width: 0%; transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Subject Tabs */
+  /* Subject Tabs - Smooth horizontal scroll without scrollbar */
   .tabs-bar {
     display: flex; align-items: center; gap: 8px;
     margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+
   .tab {
     background: var(--card); border: 1px solid var(--border);
-    color: var(--muted); padding: 8px 14px; border-radius: 10px;
+    color: var(--muted); padding: 9px 14px; border-radius: 10px;
     font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     display: inline-flex; align-items: center; gap: 8px;
     transition: all 0.18s ease;
+    flex-shrink: 0;
   }
   .tab:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
   .tab.active {
@@ -107,17 +116,16 @@
   .tab-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .tab-add {
     background: transparent; border: 1px dashed var(--border);
-    color: var(--muted); padding: 8px 13px; border-radius: 10px;
+    color: var(--muted); padding: 9px 13px; border-radius: 10px;
     font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
-    transition: 0.18s;
+    flex-shrink: 0;
   }
-  .tab-add:hover { color: var(--text); border-color: var(--muted); }
 
   /* Exam & Theme Bar */
   .exam-bar {
     background: var(--card); border: 1px solid var(--border);
     backdrop-filter: blur(14px);
-    border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
   }
   .exam-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
@@ -131,39 +139,36 @@
   }
   .exam-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .color-dots {
-    display: flex; align-items: center; gap: 5px;
+    display: flex; align-items: center; gap: 6px;
     background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
-    padding: 5px 8px; border-radius: 8px;
+    padding: 6px 9px; border-radius: 8px;
   }
   .c-dot {
-    width: 13px; height: 13px; border-radius: 50%; cursor: pointer;
+    width: 14px; height: 14px; border-radius: 50%; cursor: pointer;
     border: 2px solid transparent; transition: transform 0.15s;
   }
-  .c-dot:hover { transform: scale(1.2); }
   .c-dot.sel { border-color: #fff; transform: scale(1.15); }
 
   input[type="date"] {
     background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); color: var(--text);
-    padding: 5px 9px; border-radius: 8px; font-size: 12px; font-family: inherit;
+    padding: 6px 10px; border-radius: 8px; font-size: 13px; font-family: inherit;
     color-scheme: dark; outline: none;
   }
-  input[type="date"]:focus { border-color: var(--accent); }
   .icon-btn {
     background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
-    padding: 6px 9px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
   }
-  .icon-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
 
   /* Cards */
   .card {
     background: var(--card); border: 1px solid var(--border);
     backdrop-filter: blur(14px);
-    border-radius: 16px; padding: 22px; margin-bottom: 18px;
+    border-radius: 16px; padding: 20px; margin-bottom: 18px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
   }
   .card-top {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
   }
   .card-title { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -175,50 +180,46 @@
   }
   .f-btn {
     background: transparent; color: var(--muted); border: none;
-    padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 500;
     cursor: pointer; transition: 0.15s;
   }
-  .f-btn:hover { color: var(--text); }
   .f-btn.active { background: var(--elevated); color: var(--text); font-weight: 600; }
 
   .num-box {
     background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
-    border-radius: 9px; padding: 5px 10px; font-size: 13px; color: var(--muted);
+    border-radius: 9px; padding: 6px 11px; font-size: 13px; color: var(--muted);
+    display: inline-flex; align-items: center;
   }
   input[type="number"] {
     background: transparent; border: none; color: var(--text);
-    width: 36px; font-weight: 600; text-align: center; outline: none;
+    width: 38px; font-size: 14px; font-weight: 600; text-align: center; outline: none;
   }
 
   button {
-    font-family: inherit; border: none; border-radius: 9px; padding: 8px 14px;
+    font-family: inherit; border: none; border-radius: 9px; padding: 9px 15px;
     font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s ease;
   }
   .btn-primary {
     background: var(--accent); color: #fff;
     box-shadow: 0 2px 14px var(--accent-glow);
   }
-  .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .btn-primary:hover { filter: brightness(1.12); }
   .btn-sec { background: var(--elevated); color: var(--muted); border: 1px solid var(--border); }
-  .btn-sec:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
   .btn-ok {
     background: rgba(16, 185, 129, 0.14); color: var(--success);
     border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap;
   }
-  .btn-ok:hover { background: var(--success); color: #052e16; transform: scale(1.02); }
   .btn-del { background: transparent; color: #ef4444; }
-  .btn-del:hover { background: rgba(239, 68, 68, 0.1); }
 
-  /* Today Items & Animations */
+  /* Today Items */
   .today-card {
     background: linear-gradient(135deg, var(--accent-soft), rgba(24, 24, 30, 0.7));
     border: 1px solid var(--accent-border);
-    border-radius: 12px; padding: 13px 16px; margin-bottom: 10px;
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
     transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .today-card:last-child { margin-bottom: 0; }
-  .today-card:hover { border-color: var(--accent); transform: translateX(2px); }
   .today-card.completing {
     opacity: 0;
     transform: translateX(24px) scale(0.97);
@@ -229,20 +230,19 @@
   /* List Items */
   .item {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 11px 10px; border-radius: 9px;
+    padding: 12px 8px; border-radius: 9px;
     border-bottom: 1px solid var(--border); gap: 10px;
-    transition: background 0.15s;
   }
-  .item:hover { background: rgba(255, 255, 255, 0.025); }
   .item:last-child { border-bottom: none; }
-  .item-left { display: flex; align-items: center; gap: 11px; cursor: pointer; flex: 1; }
+  .item-left { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; flex: 1; }
   .item.off .title { color: var(--dim); }
-  .title { font-size: 14px; font-weight: 500; transition: color 0.15s; }
-  .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
   .badge {
-    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 99px;
     background: var(--elevated); color: var(--muted); white-space: nowrap;
+    flex-shrink: 0;
   }
   .badge.new { background: rgba(245, 158, 11, 0.14); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.25); }
   .badge.done { background: rgba(16, 185, 129, 0.14); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.25); }
@@ -250,13 +250,12 @@
   textarea {
     width: 100%; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
     color: var(--text); border-radius: 11px; padding: 13px;
-    font-family: inherit; font-size: 13px; min-height: 110px; margin-bottom: 12px;
-    outline: none; transition: border-color 0.2s;
+    font-family: inherit; font-size: 14px; min-height: 110px; margin-bottom: 12px;
+    outline: none;
   }
-  textarea:focus { border-color: var(--accent); }
 
   .empty {
-    text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px;
+    text-align: center; padding: 24px 16px; color: var(--muted); font-size: 13px;
     border: 1px dashed var(--border); border-radius: 12px;
     background: rgba(0, 0, 0, 0.15);
   }
@@ -271,23 +270,50 @@
     margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
   }
 
-  /* Custom Checkbox */
   input[type="checkbox"] {
     appearance: none; -webkit-appearance: none;
-    width: 18px; height: 18px; border-radius: 5px;
+    width: 20px; height: 20px; border-radius: 6px; margin-top: 1px;
     border: 1.5px solid var(--dim); background: rgba(0, 0, 0, 0.4);
     cursor: pointer; display: grid; place-content: center; flex-shrink: 0;
     transition: all 0.15s ease;
   }
-  input[type="checkbox"]:hover { border-color: var(--accent); }
   input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
   input[type="checkbox"]:checked::before {
-    content: "✓"; color: #fff; font-size: 12px; font-weight: 700;
+    content: "✓"; color: #fff; font-size: 13px; font-weight: 700;
   }
 
-  @media (max-width: 560px) {
-    .today-card { flex-direction: column; align-items: flex-start; }
-    .today-card button { width: 100%; }
+  /* Mobile Optimization */
+  @media (max-width: 600px) {
+    body { padding: 18px 12px 48px; }
+    .card { padding: 16px; border-radius: 14px; }
+    
+    header { align-items: stretch; gap: 12px; }
+    .header-right { justify-content: space-between; width: 100%; }
+    .prog { flex: 1; min-width: 0; }
+
+    .exam-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .exam-controls { justify-content: space-between; width: 100%; }
+    input[type="date"] { flex: 1; }
+
+    .card-top { flex-direction: column; align-items: stretch; gap: 10px; }
+    .card-top .row { width: 100%; }
+    .num-box { flex: 1; justify-content: space-between; }
+    .card-top .btn-primary { flex: 1; text-align: center; }
+
+    .filter-group { width: 100%; display: flex; }
+    .f-btn { flex: 1; text-align: center; padding: 7px 6px; }
+
+    .today-card { flex-direction: column; align-items: stretch; gap: 12px; }
+    .today-card button { width: 100%; padding: 11px; font-size: 14px; }
+
+    .item { align-items: flex-start; flex-direction: column; gap: 6px; }
+    .badge { align-self: flex-start; margin-left: 32px; }
+
+    .card > .btn-primary { width: 100%; padding: 11px; }
+    .footer { flex-direction: column; }
+    .footer .row { width: 100%; }
+    .footer .btn-sec { flex: 1; text-align: center; }
+    .footer .btn-del { width: 100%; text-align: center; margin-top: 4px; }
   }
 </style>
 </head>
@@ -328,7 +354,7 @@
     <div class="card-top">
       <div class="card-title">🎯 Mai ismétlési adag</div>
       <div class="row">
-        <div class="num-box">Napi limit: <input class="num" type="number" id="limit" value="3" min="1" max="50" onchange="setLimit(this.value)"></div>
+        <div class="num-box"><span>Napi limit:</span> <input class="num" type="number" id="limit" value="3" min="1" max="50" onchange="setLimit(this.value)"></div>
         <button class="btn-primary" onclick="roll()">↻ Újrasorsolás</button>
       </div>
     </div>
@@ -366,12 +392,12 @@
 
 <script>
   const PALETTE = [
-    { hex: '#6366f1', rgb: '99, 102, 241' },   // Indigó
-    { hex: '#a855f7', rgb: '168, 85, 247' },   // Bíbor
-    { hex: '#10b981', rgb: '16, 185, 129' },   // Smaragd
-    { hex: '#f59e0b', rgb: '245, 158, 11' },   // Borostyán
-    { hex: '#06b6d4', rgb: '6, 182, 212' },    // Cián
-    { hex: '#f43f5e', rgb: '244, 63, 94' }     // Rózsa
+    { hex: '#6366f1', rgb: '99, 102, 241' },
+    { hex: '#a855f7', rgb: '168, 85, 247' },
+    { hex: '#10b981', rgb: '16, 185, 129' },
+    { hex: '#f59e0b', rgb: '245, 158, 11' },
+    { hex: '#06b6d4', rgb: '6, 182, 212' },
+    { hex: '#f43f5e', rgb: '244, 63, 94' }
   ];
 
   const defaultTopics = `1. A szolgáltatásmarketing specialitásai, a 7P
@@ -572,19 +598,16 @@
     const cIdx = s.color || 0;
     applyTheme(cIdx);
 
-    // Streak
     const st = getActiveStreak();
     const pill = document.getElementById('streakPill');
     pill.className = 'streak-pill num' + (st.doneToday ? ' active' : '');
     document.getElementById('streakTxt').textContent = `${st.cnt} nap`;
 
-    // Progress bar
     const okCnt = s.list.filter(x => x.ok).length;
     const pct = s.list.length ? Math.round((okCnt / s.list.length) * 100) : 0;
     document.getElementById('pTxt').textContent = `${okCnt} / ${s.list.length} (${pct}%)`;
     document.getElementById('pFill').style.width = pct + '%';
 
-    // Fülek
     document.getElementById('tabsBar').innerHTML =
       state.subjects.map(sub => {
         const dotHex = (PALETTE[sub.color || 0] || PALETTE[0]).hex;
@@ -594,12 +617,10 @@
       }).join('') +
       `<button class="tab-add" onclick="addSubject()">+ Új tárgy</button>`;
 
-    // Színválasztó pöttyök
     document.getElementById('colorDots').innerHTML = PALETTE.map((c, idx) =>
       `<span class="c-dot ${idx === cIdx ? 'sel' : ''}" style="background:${c.hex}" onclick="setSubjectColor(${idx})"></span>`
     ).join('');
 
-    // Vizsga visszaszámláló + napi 1 új tétel tempó kalkulátor
     document.getElementById('examDate').value = s.examDate || '';
     const examEl = document.getElementById('examInfo');
     if (s.examDate) {
@@ -634,7 +655,6 @@
       examEl.innerHTML = `<span style="color:var(--muted)">📅 Állíts be vizsga dátumot a visszaszámlálóhoz →</span>`;
     }
 
-    // Napi adag
     document.getElementById('limit').value = s.limit || 3;
     const sel = s.daily.map(id => s.list.find(x => x.id === id)).filter(Boolean);
     if (sel.length) {
@@ -652,13 +672,11 @@
         `<div class="empty">Kattints a <b>↻ Újrasorsolás</b> gombra a napi adaghoz!</div>`;
     }
 
-    // Szűrő gombok állapota
     const fBtns = document.getElementById('filterGroup').children;
     fBtns[0].className = 'f-btn' + (filterMode === 'all' ? ' active' : '');
     fBtns[1].className = 'f-btn' + (filterMode === 'learned' ? ' active' : '');
     fBtns[2].className = 'f-btn' + (filterMode === 'remaining' ? ' active' : '');
 
-    // Szűrt tételsor
     const filtered = s.list.filter(x => {
       if (filterMode === 'learned') return x.ok;
       if (filterMode === 'remaining') return !x.ok;
