@@ -63,24 +63,33 @@
   }
   h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
   .sub { font-size: 12px; color: var(--muted); }
-  .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-  .streak-pill {
+  .pill-btn {
     display: flex; align-items: center; gap: 6px;
     background: var(--card); border: 1px solid var(--border);
     backdrop-filter: blur(12px);
-    padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 600;
     color: var(--muted); transition: all 0.25s ease;
-    white-space: nowrap;
+    white-space: nowrap; cursor: pointer;
   }
-  .streak-pill.active {
+  .pill-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .pill-btn.streak.active {
     border-color: rgba(249, 115, 22, 0.45);
     background: rgba(249, 115, 22, 0.14);
     color: var(--fire);
     box-shadow: 0 0 18px rgba(249, 115, 22, 0.18);
   }
+  .pill-btn.synced {
+    border-color: rgba(16, 185, 129, 0.4);
+    color: var(--success);
+  }
+  .pill-btn.syncing {
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--warning);
+  }
 
-  .prog { min-width: 185px; }
+  .prog { min-width: 170px; }
   .prog-txt { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 6px; }
   .bar { height: 6px; background: var(--elevated); border-radius: 99px; overflow: hidden; }
   .fill {
@@ -89,7 +98,7 @@
     width: 0%; transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Subject Tabs - Smooth horizontal scroll without scrollbar */
+  /* Subject Tabs */
   .tabs-bar {
     display: flex; align-items: center; gap: 8px;
     margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px;
@@ -103,8 +112,7 @@
     color: var(--muted); padding: 9px 14px; border-radius: 10px;
     font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     display: inline-flex; align-items: center; gap: 8px;
-    transition: all 0.18s ease;
-    flex-shrink: 0;
+    transition: all 0.18s ease; flex-shrink: 0;
   }
   .tab:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
   .tab.active {
@@ -149,11 +157,12 @@
   }
   .c-dot.sel { border-color: #fff; transform: scale(1.15); }
 
-  input[type="date"] {
+  input[type="date"], input[type="text"], input[type="password"] {
     background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); color: var(--text);
-    padding: 6px 10px; border-radius: 8px; font-size: 13px; font-family: inherit;
+    padding: 7px 10px; border-radius: 8px; font-size: 13px; font-family: inherit;
     color-scheme: dark; outline: none;
   }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent); }
   .icon-btn {
     background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
     padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
@@ -205,6 +214,7 @@
   }
   .btn-primary:hover { filter: brightness(1.12); }
   .btn-sec { background: var(--elevated); color: var(--muted); border: 1px solid var(--border); }
+  .btn-sec:hover { color: var(--text); }
   .btn-ok {
     background: rgba(16, 185, 129, 0.14); color: var(--success);
     border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap;
@@ -221,10 +231,8 @@
   }
   .today-card:last-child { margin-bottom: 0; }
   .today-card.completing {
-    opacity: 0;
-    transform: translateX(24px) scale(0.97);
-    border-color: var(--success);
-    background: rgba(16, 185, 129, 0.2);
+    opacity: 0; transform: translateX(24px) scale(0.97);
+    border-color: var(--success); background: rgba(16, 185, 129, 0.2);
   }
 
   /* List Items */
@@ -241,8 +249,7 @@
 
   .badge {
     font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 99px;
-    background: var(--elevated); color: var(--muted); white-space: nowrap;
-    flex-shrink: 0;
+    background: var(--elevated); color: var(--muted); white-space: nowrap; flex-shrink: 0;
   }
   .badge.new { background: rgba(245, 158, 11, 0.14); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.25); }
   .badge.done { background: rgba(16, 185, 129, 0.14); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.25); }
@@ -256,13 +263,10 @@
 
   .empty {
     text-align: center; padding: 24px 16px; color: var(--muted); font-size: 13px;
-    border: 1px dashed var(--border); border-radius: 12px;
-    background: rgba(0, 0, 0, 0.15);
+    border: 1px dashed var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.15);
   }
   .empty.celebrate {
-    border-color: rgba(16, 185, 129, 0.35);
-    background: rgba(16, 185, 129, 0.06);
-    color: #d1fae5;
+    border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.06); color: #d1fae5;
   }
 
   .footer {
@@ -278,37 +282,47 @@
     transition: all 0.15s ease;
   }
   input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
-  input[type="checkbox"]:checked::before {
-    content: "✓"; color: #fff; font-size: 13px; font-weight: 700;
+  input[type="checkbox"]:checked::before { content: "✓"; color: #fff; font-size: 13px; font-weight: 700; }
+
+  /* Cloud Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 100;
   }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #141419; border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; max-width: 420px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 6px; }
+  .modal p { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input { width: 100%; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .modal-actions button { flex: 1; }
 
   /* Mobile Optimization */
   @media (max-width: 600px) {
     body { padding: 18px 12px 48px; }
     .card { padding: 16px; border-radius: 14px; }
-    
     header { align-items: stretch; gap: 12px; }
     .header-right { justify-content: space-between; width: 100%; }
-    .prog { flex: 1; min-width: 0; }
-
+    .prog { flex: 1 1 100%; }
     .exam-bar { flex-direction: column; align-items: stretch; gap: 10px; }
     .exam-controls { justify-content: space-between; width: 100%; }
     input[type="date"] { flex: 1; }
-
     .card-top { flex-direction: column; align-items: stretch; gap: 10px; }
     .card-top .row { width: 100%; }
     .num-box { flex: 1; justify-content: space-between; }
     .card-top .btn-primary { flex: 1; text-align: center; }
-
     .filter-group { width: 100%; display: flex; }
     .f-btn { flex: 1; text-align: center; padding: 7px 6px; }
-
     .today-card { flex-direction: column; align-items: stretch; gap: 12px; }
     .today-card button { width: 100%; padding: 11px; font-size: 14px; }
-
     .item { align-items: flex-start; flex-direction: column; gap: 6px; }
     .badge { align-self: flex-start; margin-left: 32px; }
-
     .card > .btn-primary { width: 100%; padding: 11px; }
     .footer { flex-direction: column; }
     .footer .row { width: 100%; }
@@ -328,7 +342,10 @@
       </div>
     </div>
     <div class="header-right">
-      <div class="streak-pill num" id="streakPill" title="Egymást követő aktív napok">
+      <button class="pill-btn" id="cloudBtn" onclick="openSyncModal()" title="Felhő szinkronizáció (JSONBin)">
+        ☁️ <span id="cloudTxt">Helyi</span>
+      </button>
+      <div class="pill-btn streak num" id="streakPill" title="Egymást követő aktív napok">
         🔥 <span id="streakTxt">0 nap</span>
       </div>
       <div class="prog">
@@ -390,6 +407,30 @@
   </div>
 </div>
 
+<!-- Cloud Sync Modal -->
+<div class="modal-bg" id="syncModal" onclick="if(event.target===this)closeSyncModal()">
+  <div class="modal">
+    <h3>☁️ Felhő Szinkronizáció (JSONBin.io)</h3>
+    <p>Add meg a saját JSONBin <b>Bin ID</b> és <b>API Key</b> adataidat egyszer a gépen és a telefonon, és minden változás automatikusan szinkronizálódik az eszközeid között.</p>
+    <div class="field">
+      <label>Bin ID</label>
+      <input type="text" id="binIdInp" placeholder="pl. 6759a1b2e41b4d34e463b123">
+    </div>
+    <div class="field">
+      <label>API Key (X-Master-Key / Access Key)</label>
+      <input type="password" id="apiKeyInp" placeholder="$2a$10$...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveSyncConfig(true)">⬆ Feltöltés & Kapcsolódás</button>
+      <button class="btn-ok" onclick="saveSyncConfig(false)">⬇ Letöltés a felhőből</button>
+    </div>
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="btn-sec" onclick="closeSyncModal()">Bezárás</button>
+      <button class="btn-del" onclick="disconnectCloud()">Leválasztás</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const PALETTE = [
     { hex: '#6366f1', rgb: '99, 102, 241' },
@@ -415,6 +456,9 @@
 
   let filterMode = 'all';
   let hadDailyBefore = false;
+  let syncTimer = null;
+
+  let syncCfg = JSON.parse(localStorage.getItem('tp_sync')) || { binId: '', apiKey: '' };
 
   let state = JSON.parse(localStorage.getItem('tp_v2'));
   if (!state) {
@@ -427,6 +471,81 @@
         { id: 'sub_1', name: 'Szolgáltatásmarketing', color: 0, examDate: '', limit: 3, list: oldList, daily: oldDaily }
       ]
     };
+  }
+
+  function setCloudStatus(status, label) {
+    const btn = document.getElementById('cloudBtn');
+    const txt = document.getElementById('cloudTxt');
+    btn.className = 'pill-btn' + (status ? ' ' + status : '');
+    txt.textContent = label;
+  }
+
+  async function pushCloud() {
+    if (!syncCfg.binId || !syncCfg.apiKey) return;
+    setCloudStatus('syncing', 'Mentés...');
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${syncCfg.binId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': syncCfg.apiKey
+        },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setCloudStatus('synced', 'Szinkronizálva');
+    } catch (e) {
+      setCloudStatus('syncing', 'Hiba');
+    }
+  }
+
+  async function pullCloud(silent = false) {
+    if (!syncCfg.binId || !syncCfg.apiKey) return;
+    setCloudStatus('syncing', 'Frissítés...');
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${syncCfg.binId}/latest`, {
+        headers: { 'X-Master-Key': syncCfg.apiKey }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.record && Array.isArray(data.record.subjects)) {
+        state = data.record;
+        localStorage.setItem('tp_v2', JSON.stringify(state));
+        draw();
+      }
+      setCloudStatus('synced', 'Szinkronizálva');
+    } catch (e) {
+      setCloudStatus('syncing', 'Hiba');
+      if (!silent) alert('Nem sikerült csatlakozni a JSONBinhez. Ellenőrizd a Bin ID-t és az API kulcsot!');
+    }
+  }
+
+  function openSyncModal() {
+    document.getElementById('binIdInp').value = syncCfg.binId || '';
+    document.getElementById('apiKeyInp').value = syncCfg.apiKey || '';
+    document.getElementById('syncModal').classList.add('open');
+  }
+
+  function closeSyncModal() {
+    document.getElementById('syncModal').classList.remove('open');
+  }
+
+  async function saveSyncConfig(uploadFirst) {
+    const binId = document.getElementById('binIdInp').value.trim();
+    const apiKey = document.getElementById('apiKeyInp').value.trim();
+    if (!binId || !apiKey) return alert('Add meg mindkét mezőt!');
+    syncCfg = { binId, apiKey };
+    localStorage.setItem('tp_sync', JSON.stringify(syncCfg));
+    closeSyncModal();
+    if (uploadFirst) await pushCloud();
+    else await pullCloud(false);
+  }
+
+  function disconnectCloud() {
+    syncCfg = { binId: '', apiKey: '' };
+    localStorage.removeItem('tp_sync');
+    setCloudStatus('', 'Helyi');
+    closeSyncModal();
   }
 
   function cur() {
@@ -445,6 +564,10 @@
   function save() {
     localStorage.setItem('tp_v2', JSON.stringify(state));
     draw();
+    if (syncCfg.binId && syncCfg.apiKey) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(pushCloud, 600);
+    }
   }
 
   function touchStreak() {
@@ -463,11 +586,7 @@
     return { cnt: 0, doneToday: false };
   }
 
-  function switchSubject(id) {
-    state.activeId = id;
-    hadDailyBefore = false;
-    save();
-  }
+  function switchSubject(id) { state.activeId = id; hadDailyBefore = false; save(); }
 
   function addSubject() {
     const name = prompt('Új tárgy neve (pl. Vállalati pénzügyek):');
@@ -480,10 +599,7 @@
     save();
   }
 
-  function setSubjectColor(idx) {
-    cur().color = idx;
-    save();
-  }
+  function setSubjectColor(idx) { cur().color = idx; save(); }
 
   function renameSubject() {
     const s = cur();
@@ -600,7 +716,7 @@
 
     const st = getActiveStreak();
     const pill = document.getElementById('streakPill');
-    pill.className = 'streak-pill num' + (st.doneToday ? ' active' : '');
+    pill.className = 'pill-btn streak num' + (st.doneToday ? ' active' : '');
     document.getElementById('streakTxt').textContent = `${st.cnt} nap`;
 
     const okCnt = s.list.filter(x => x.ok).length;
@@ -702,6 +818,9 @@
   }
 
   draw();
+  if (syncCfg.binId && syncCfg.apiKey) {
+    pullCloud(true);
+  }
 </script>
 </body>
 </html>
