@@ -1,488 +1,250 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TételPulse - Intelligens Tételismétlő</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%23ffffff'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-base: #09090b;
-            --bg-card: rgba(24, 24, 27, 0.75);
-            --bg-elevated: rgba(39, 39, 42, 0.5);
-            --border: rgba(255, 255, 255, 0.08);
-            --border-highlight: rgba(99, 102, 241, 0.4);
-            --text-primary: #fafafa;
-            --text-secondary: #a1a1aa;
-            --text-muted: #71717a;
-            --accent: #6366f1;
-            --accent-glow: rgba(99, 102, 241, 0.25);
-            --accent-hover: #4f46e5;
-            --success: #10b981;
-            --success-bg: rgba(16, 185, 129, 0.12);
-            --warning: #f59e0b;
-            --warning-bg: rgba(245, 158, 11, 0.12);
-            --danger: #ef4444;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TételPulse</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%23ffffff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #09090b;
+    --card: #141418;
+    --elevated: #1e1e24;
+    --border: #27272a;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --fire: #f97316;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 60px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-box {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px;
+  }
+  h1 { font-size: 20px; letter-spacing: -0.02em; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .streak-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    color: var(--muted);
+  }
+  .streak-pill.active {
+    border-color: rgba(249, 115, 22, 0.45);
+    background: rgba(249, 115, 22, 0.12);
+    color: var(--fire);
+  }
+  .prog { min-width: 170px; }
+  .prog-txt { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .bar { height: 6px; background: var(--elevated); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); width: 0%; transition: width .3s; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  /* Tabs */
+  .tabs-bar {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .tab {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 14px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: .15s;
+  }
+  .tab:hover { color: var(--text); border-color: #3f3f46; }
+  .tab.active {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .tab-add {
+    background: transparent; border: 1px dashed var(--border);
+    color: var(--muted); padding: 8px 12px; border-radius: 10px;
+    font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .tab-add:hover { color: var(--text); border-color: var(--muted); }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-base);
-            background-image: 
-                radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08) 0%, transparent 35%);
-            color: var(--text-primary);
-            min-height: 100vh;
-            padding: 32px 16px 64px;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
+  /* Subject Banner (Countdown) */
+  .exam-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .exam-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .exam-badge {
+    background: rgba(99, 102, 241, 0.15); color: #818cf8;
+    padding: 4px 10px; border-radius: 8px; font-weight: 600;
+  }
+  .exam-badge.urgent { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+  .exam-controls { display: flex; align-items: center; gap: 8px; }
+  input[type="date"] {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 5px 9px; border-radius: 8px; font-size: 12px; font-family: inherit;
+    color-scheme: dark;
+  }
+  .icon-btn {
+    background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 9px; border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--text); }
 
-        .container {
-            max-width: 760px;
-            margin: 0 auto;
-        }
-
-        /* Header & Stats */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .logo-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 18px;
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .brand h1 {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .brand p {
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        .progress-wrapper {
-            min-width: 200px;
-            text-align: right;
-        }
-
-        .progress-label {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .progress-label span strong {
-            color: var(--text-primary);
-        }
-
-        .progress-bar {
-            height: 6px;
-            background: var(--bg-elevated);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #6366f1, #10b981);
-            border-radius: 999px;
-            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            width: 0%;
-        }
-
-        /* Cards */
-        .card {
-            background: var(--bg-card);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.3);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .card-title {
-            font-size: 16px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            letter-spacing: -0.01em;
-        }
-
-        /* Controls & Buttons */
-        .controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .input-group {
-            display: flex;
-            align-items: center;
-            background: var(--bg-base);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 4px 10px;
-            gap: 8px;
-        }
-
-        .input-group label {
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        input[type="number"] {
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            width: 42px;
-            font-size: 14px;
-            font-weight: 600;
-            text-align: center;
-            outline: none;
-        }
-
-        button {
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 9px 16px;
-            border-radius: 10px;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.18s ease;
-        }
-
-        button.primary {
-            background: var(--accent);
-            color: white;
-            box-shadow: 0 2px 12px var(--accent-glow);
-        }
-
-        button.primary:hover {
-            background: var(--accent-hover);
-            transform: translateY(-1px);
-        }
-
-        button.secondary {
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-
-        button.secondary:hover {
-            color: var(--text-primary);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        button.success-btn {
-            background: var(--success-bg);
-            color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            padding: 7px 14px;
-        }
-
-        button.success-btn:hover {
-            background: var(--success);
-            color: #052e16;
-        }
-
-        button.danger-ghost {
-            background: transparent;
-            color: var(--text-muted);
-            padding: 8px 12px;
-        }
-
-        button.danger-ghost:hover {
-            color: var(--danger);
-            background: rgba(239, 68, 68, 0.1);
-        }
-
-        /* Today's Queue Items */
-        .today-item {
-            background: linear-gradient(145deg, rgba(99, 102, 241, 0.08), rgba(24, 24, 27, 0.6));
-            border: 1px solid var(--border-highlight);
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            transition: transform 0.15s ease, border-color 0.15s ease;
-        }
-
-        .today-item:hover {
-            border-color: var(--accent);
-        }
-
-        .today-item:last-child { margin-bottom: 0; }
-
-        .today-meta {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 3px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* All Topics List */
-        .topic-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 11px 12px;
-            border-radius: 10px;
-            border-bottom: 1px solid var(--border);
-            gap: 12px;
-            transition: background 0.15s ease;
-        }
-
-        .topic-row:hover {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .topic-row:last-child { border-bottom: none; }
-
-        .topic-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-            cursor: pointer;
-        }
-
-        /* Custom Checkbox */
-        .checkbox-custom {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 6px;
-            border: 1.5px solid var(--text-muted);
-            background: var(--bg-base);
-            cursor: pointer;
-            display: grid;
-            place-content: center;
-            flex-shrink: 0;
-            transition: all 0.15s ease;
-        }
-
-        .checkbox-custom:checked {
-            background: var(--accent);
-            border-color: var(--accent);
-        }
-
-        .checkbox-custom:checked::before {
-            content: "✓";
-            color: white;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .topic-title {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-primary);
-            transition: color 0.15s ease;
-        }
-
-        .topic-row.unlearned .topic-title {
-            color: var(--text-muted);
-        }
-
-        /* Badges */
-        .badge {
-            font-size: 11px;
-            font-weight: 500;
-            padding: 4px 10px;
-            border-radius: 999px;
-            white-space: nowrap;
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-        }
-
-        .badge.new {
-            background: var(--warning-bg);
-            color: var(--warning);
-            border: 1px solid rgba(245, 158, 11, 0.2);
-        }
-
-        .badge.done-today {
-            background: var(--success-bg);
-            color: var(--success);
-        }
-
-        /* Textarea & Footer Tools */
-        textarea {
-            width: 100%;
-            background: var(--bg-base);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            border-radius: 12px;
-            padding: 14px;
-            font-family: inherit;
-            font-size: 13px;
-            min-height: 110px;
-            margin-bottom: 14px;
-            resize: vertical;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        textarea:focus {
-            border-color: var(--accent);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 28px 16px;
-            color: var(--text-muted);
-            font-size: 14px;
-            border: 1px dashed var(--border);
-            border-radius: 12px;
-        }
-
-        .footer-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 12px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
-        }
-
-        @media (max-width: 540px) {
-            .today-item { flex-direction: column; align-items: flex-start; }
-            .today-item button { width: 100%; justify-content: center; }
-            .progress-wrapper { width: 100%; text-align: left; }
-        }
-    </style>
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 18px;
+  }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .num-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; font-size: 13px; color: var(--muted);
+  }
+  input[type="number"] {
+    background: transparent; border: none; color: var(--text);
+    width: 38px; font-weight: 600; text-align: center; outline: none;
+  }
+  button {
+    border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px;
+    font-weight: 600; cursor: pointer; transition: .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-sec { background: var(--elevated); color: var(--muted); border: 1px solid var(--border); }
+  .btn-sec:hover { color: var(--text); }
+  .btn-ok { background: rgba(16,185,129,.15); color: var(--success); border: 1px solid rgba(16,185,129,.3); }
+  .btn-ok:hover { background: var(--success); color: #052e16; }
+  .btn-del { background: transparent; color: #ef4444; }
+  .today-card {
+    background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.35);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 8px; border-bottom: 1px solid var(--border); gap: 10px;
+  }
+  .item:last-child { border-bottom: none; }
+  .item-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+  .item.off .title { color: var(--muted); }
+  .title { font-size: 14px; font-weight: 500; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    font-size: 11px; padding: 3px 9px; border-radius: 99px;
+    background: var(--elevated); color: var(--muted); white-space: nowrap;
+  }
+  .badge.new { background: rgba(245,158,11,.15); color: var(--warning); }
+  .badge.done { background: rgba(16,185,129,.15); color: var(--success); }
+  textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 12px;
+    font-family: inherit; font-size: 13px; min-height: 110px; margin-bottom: 12px;
+  }
+  .empty {
+    text-align: center; padding: 22px; color: var(--muted); font-size: 13px;
+    border: 1px dashed var(--border); border-radius: 10px;
+  }
+  .footer {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
+</style>
 </head>
 <body>
-
-<div class="container">
-    <header>
-        <div class="brand">
-            <div class="logo-icon">⚡</div>
-            <div>
-                <h1>TételPulse</h1>
-                <p>Prioritás-alapú napi tételismétlő</p>
-            </div>
-        </div>
-        <div class="progress-wrapper">
-            <div class="progress-label">
-                <span>Megtanult tételek</span>
-                <span id="progressText"><strong>0</strong> / 0</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Mai ismétlés kártya -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">🎯 Mai ismétlési adag</div>
-            <div class="controls">
-                <div class="input-group">
-                    <label for="dailyCount">Napi limit:</label>
-                    <input type="number" id="dailyCount" value="3" min="1" max="50">
-                </div>
-                <button class="primary" onclick="generateDaily()">↻ Újrasorsolás</button>
-            </div>
-        </div>
-        <div id="todayList"></div>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-box">⚡</div>
+      <div>
+        <h1>TételPulse</h1>
+        <div class="sub">Prioritás-alapú napi tételismétlő</div>
+      </div>
     </div>
-
-    <!-- Összes tétel lista -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">📚 Tételsor (pipáld ki, ameddig eljutottál)</div>
-        </div>
-        <div id="allTopicsList"></div>
+    <div class="header-right">
+      <div class="streak-pill" id="streakPill" title="Egymást követő aktív napok">
+        🔥 <span id="streakTxt">0 nap</span>
+      </div>
+      <div class="prog">
+        <div class="prog-txt"><span>Megtanult tételek</span><span id="pTxt">0 / 0</span></div>
+        <div class="bar"><div class="fill" id="pFill"></div></div>
+      </div>
     </div>
+  </header>
 
-    <!-- Beillesztés és Mentés/Betöltés -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">➕ Tételek hozzáadása & Szinkron</div>
-        </div>
-        <textarea id="bulkInput" placeholder="Illeszd be a tételeket soronként..."></textarea>
-        <div class="controls">
-            <button class="primary" onclick="importTopics()">+ Hozzáadás a listához</button>
-        </div>
-        <div class="footer-bar">
-            <div class="controls">
-                <button class="secondary" onclick="exportData()">⬇ Állás mentése (JSON)</button>
-                <button class="secondary" onclick="document.getElementById('fileInput').click()">⬆ Állás betöltése</button>
-                <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importData(event)">
-            </div>
-            <button class="danger-ghost" onclick="clearAll()">🗑 Összes törlése</button>
-        </div>
+  <!-- Tárgyak fülsor -->
+  <div class="tabs-bar" id="tabsBar"></div>
+
+  <!-- Vizsga visszaszámláló sáv -->
+  <div class="exam-bar">
+    <div class="exam-info" id="examInfo"></div>
+    <div class="exam-controls">
+      <input type="date" id="examDate" onchange="setExamDate(this.value)" title="Vizsga dátuma">
+      <button class="icon-btn" onclick="renameSubject()" title="Tárgy átnevezése">✏️</button>
+      <button class="icon-btn" onclick="deleteSubject()" title="Tárgy törlése">🗑️</button>
     </div>
+  </div>
+
+  <!-- Mai adag -->
+  <div class="card">
+    <div class="card-top">
+      <div class="card-title">🎯 Mai ismétlési adag</div>
+      <div class="row">
+        <div class="num-box">Napi limit: <input type="number" id="limit" value="3" min="1" max="50" onchange="setLimit(this.value)"></div>
+        <button class="btn-primary" onclick="roll()">↻ Újrasorsolás</button>
+      </div>
+    </div>
+    <div id="todayBox"></div>
+  </div>
+
+  <!-- Tételsor -->
+  <div class="card">
+    <div class="card-top">
+      <div class="card-title">📚 Tételsor (pipáld ki, ameddig eljutottál)</div>
+    </div>
+    <div id="allBox"></div>
+  </div>
+
+  <!-- Hozzáadás & Mentés -->
+  <div class="card">
+    <div class="card-top">
+      <div class="card-title">➕ Tételek hozzáadása & Mentés</div>
+    </div>
+    <textarea id="inp" placeholder="Illeszd be a tételeket soronként..."></textarea>
+    <button class="btn-primary" onclick="add()">+ Hozzáadás a listához</button>
+    <div class="footer">
+      <div class="row">
+        <button class="btn-sec" onclick="exp()">⬇ Mentés (JSON)</button>
+        <button class="btn-sec" onclick="document.getElementById('fIn').click()">⬆ Betöltés</button>
+        <input type="file" id="fIn" accept=".json" style="display:none" onchange="imp(event)">
+      </div>
+      <button class="btn-del" onclick="wipe()">🗑 Tárgy tételeinek törlése</button>
+    </div>
+  </div>
 </div>
 
 <script>
-    let topics = JSON.parse(localStorage.getItem('tetelPulse_topics')) || [];
-    let dailySelection = JSON.parse(localStorage.getItem('tetelPulse_daily')) || [];
-
-    if (topics.length === 0) {
-        document.getElementById('bulkInput').value = `1. A szolgáltatásmarketing specialitásai, a 7P
+  const defaultTopics = `1. A szolgáltatásmarketing specialitásai, a 7P
 2. Sztenderdizálás és adaptálás
 3. Minőségmenedzsment a szolgáltatásoknál
 4. Márkamenedzsment
@@ -494,189 +256,255 @@
 10. Tárgyiasítás
 11. Kapcsolatmarketing, belső marketing
 12. A nonbusiness szolgáltatások sajátosságai`;
-    }
 
-    function save() {
-        localStorage.setItem('tetelPulse_topics', JSON.stringify(topics));
-        localStorage.setItem('tetelPulse_daily', JSON.stringify(dailySelection));
-        render();
-    }
-
-    function importTopics() {
-        const raw = document.getElementById('bulkInput').value;
-        const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-        
-        lines.forEach((line, idx) => {
-            if (!topics.some(t => t.title === line)) {
-                topics.push({
-                    id: Date.now() + idx + Math.random(),
-                    title: line,
-                    learned: false,
-                    lastReviewed: null,
-                    reviewCount: 0
-                });
-            }
-        });
-        document.getElementById('bulkInput').value = '';
-        save();
-    }
-
-    function toggleLearned(id) {
-        const topic = topics.find(t => t.id === id);
-        if (topic) {
-            topic.learned = !topic.learned;
-            if (!topic.learned) {
-                dailySelection = dailySelection.filter(dId => dId !== id);
-            }
-            save();
+  // Adatstruktúra inicializálása + migráció a korábbi verzióból
+  let state = JSON.parse(localStorage.getItem('tp_v2'));
+  if (!state) {
+    const oldList = JSON.parse(localStorage.getItem('tp_list')) || [];
+    const oldDaily = JSON.parse(localStorage.getItem('tp_daily')) || [];
+    state = {
+      activeId: 'sub_1',
+      streak: { count: 0, lastDate: null },
+      subjects: [
+        {
+          id: 'sub_1',
+          name: 'Szolgáltatásmarketing',
+          examDate: '',
+          limit: 3,
+          list: oldList,
+          daily: oldDaily
         }
+      ]
+    };
+  }
+
+  function cur() {
+    return state.subjects.find(s => s.id === state.activeId) || state.subjects[0];
+  }
+
+  function save() {
+    localStorage.setItem('tp_v2', JSON.stringify(state));
+    draw();
+  }
+
+  // Napi sorozat (Streak) logika
+  function touchStreak() {
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.streak.lastDate === today) return;
+    if (state.streak.lastDate === yesterday) {
+      state.streak.count += 1;
+    } else {
+      state.streak.count = 1;
     }
+    state.streak.lastDate = today;
+  }
 
-    function generateDaily() {
-        const count = parseInt(document.getElementById('dailyCount').value) || 3;
-        const activeTopics = topics.filter(t => t.learned);
+  function getActiveStreak() {
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.streak.lastDate === today) return { cnt: state.streak.count, doneToday: true };
+    if (state.streak.lastDate === yesterday) return { cnt: state.streak.count, doneToday: false };
+    return { cnt: 0, doneToday: false };
+  }
 
-        if (activeTopics.length === 0) {
-            alert("Pipálj ki legalább egy megtanult tételt az alsó listában!");
-            return;
+  // Tárgyak kezelése
+  function switchSubject(id) {
+    state.activeId = id;
+    save();
+  }
+
+  function addSubject() {
+    const name = prompt('Új tárgy neve (pl. Vállalati pénzügyek):');
+    if (!name || !name.trim()) return;
+    const id = 'sub_' + Date.now();
+    state.subjects.push({ id, name: name.trim(), examDate: '', limit: 3, list: [], daily: [] });
+    state.activeId = id;
+    save();
+  }
+
+  function renameSubject() {
+    const s = cur();
+    const name = prompt('Tárgy új neve:', s.name);
+    if (name && name.trim()) {
+      s.name = name.trim();
+      save();
+    }
+  }
+
+  function deleteSubject() {
+    if (state.subjects.length <= 1) return alert('Legalább egy tárgynak maradnia kell!');
+    if (!confirm(`Biztosan törlöd a(z) "${cur().name}" tárgyat és minden tételét?`)) return;
+    state.subjects = state.subjects.filter(s => s.id !== state.activeId);
+    state.activeId = state.subjects[0].id;
+    save();
+  }
+
+  function setExamDate(val) {
+    cur().examDate = val;
+    save();
+  }
+
+  function setLimit(val) {
+    cur().limit = Math.max(1, Math.min(50, parseInt(val) || 3));
+    save();
+  }
+
+  // Tételek kezelése
+  function add() {
+    const s = cur();
+    const lines = document.getElementById('inp').value.split('\n').map(x => x.trim()).filter(Boolean);
+    lines.forEach((t, i) => {
+      if (!s.list.some(x => x.t === t)) {
+        s.list.push({ id: Date.now() + i + Math.random(), t, ok: false, last: null, cnt: 0 });
+      }
+    });
+    document.getElementById('inp').value = '';
+    save();
+  }
+
+  function tog(id) {
+    const s = cur();
+    const x = s.list.find(i => i.id === id);
+    if (!x) return;
+    x.ok = !x.ok;
+    if (!x.ok) s.daily = s.daily.filter(d => d !== id);
+    save();
+  }
+
+  function roll() {
+    const s = cur();
+    const n = s.limit || 3;
+    const act = s.list.filter(x => x.ok);
+    if (!act.length) return alert('Előbb pipálj ki legalább egy megtanult tételt!');
+    const sorted = [...act].sort((a, b) => {
+      const dA = a.last ? Math.floor(new Date(a.last).getTime() / 86400000) : 0;
+      const dB = b.last ? Math.floor(new Date(b.last).getTime() / 86400000) : 0;
+      return dA === dB ? Math.random() - 0.5 : dA - dB;
+    });
+    s.daily = sorted.slice(0, n).map(x => x.id);
+    save();
+  }
+
+  function done(id) {
+    const s = cur();
+    const x = s.list.find(i => i.id === id);
+    if (!x) return;
+    x.last = new Date().toISOString();
+    x.cnt += 1;
+    s.daily = s.daily.filter(d => d !== id);
+    touchStreak();
+    save();
+  }
+
+  function info(x) {
+    if (!x.ok) return { txt: 'Még nem tanult', cls: '' };
+    if (!x.last) return { txt: 'Új • Még nem ismételt', cls: 'new' };
+    const d = new Date(x.last), now = new Date();
+    const diff = Math.floor(Math.abs(now - d) / 86400000);
+    if (d.toDateString() === now.toDateString()) return { txt: `Ma ismételve (${x.cnt}x)`, cls: 'done' };
+    if (diff === 1) return { txt: `Tegnap ismételve (${x.cnt}x)`, cls: '' };
+    return { txt: `${diff} napja ismételve (${x.cnt}x)`, cls: '' };
+  }
+
+  function exp() {
+    const a = document.createElement('a');
+    a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+    a.download = `tetelpulse_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function imp(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (Array.isArray(p.subjects)) {
+          state = p;
+          save();
+        } else if (Array.isArray(p.list)) {
+          cur().list = p.list;
+          cur().daily = p.daily || [];
+          save();
         }
+      } catch { alert('Hibás fájl!'); }
+    };
+    r.readAsText(f);
+  }
 
-        const sorted = [...activeTopics].sort((a, b) => {
-            const timeA = a.lastReviewed ? new Date(a.lastReviewed).getTime() : 0;
-            const timeB = b.lastReviewed ? new Date(b.lastReviewed).getTime() : 0;
-            
-            const dayA = Math.floor(timeA / (1000 * 60 * 60 * 24));
-            const dayB = Math.floor(timeB / (1000 * 60 * 60 * 24));
+  function wipe() {
+    const s = cur();
+    if (confirm(`Törlöd a(z) "${s.name}" összes tételét?`)) {
+      s.list = []; s.daily = []; save();
+    }
+  }
 
-            if (dayA === dayB) {
-                return Math.random() - 0.5;
-            }
-            return dayA - dayB;
-        });
+  function draw() {
+    const s = cur();
 
-        dailySelection = sorted.slice(0, count).map(t => t.id);
-        save();
+    // Streak megjelenítése
+    const st = getActiveStreak();
+    const pill = document.getElementById('streakPill');
+    pill.className = 'streak-pill' + (st.doneToday ? ' active' : '');
+    document.getElementById('streakTxt').textContent = `${st.cnt} nap`;
+
+    // Progress bar
+    const okCnt = s.list.filter(x => x.ok).length;
+    const pct = s.list.length ? Math.round((okCnt / s.list.length) * 100) : 0;
+    document.getElementById('pTxt').textContent = `${okCnt} / ${s.list.length} (${pct}%)`;
+    document.getElementById('pFill').style.width = pct + '%';
+
+    // Fülek
+    document.getElementById('tabsBar').innerHTML =
+      state.subjects.map(sub =>
+        `<button class="tab ${sub.id === s.id ? 'active' : ''}" onclick="switchSubject('${sub.id}')">${sub.name}</button>`
+      ).join('') +
+      `<button class="tab-add" onclick="addSubject()">+ Új tárgy</button>`;
+
+    // Vizsga visszaszámláló + javasolt tempó
+    document.getElementById('examDate').value = s.examDate || '';
+    const examEl = document.getElementById('examInfo');
+    if (s.examDate) {
+      const todayMid = new Date(); todayMid.setHours(0,0,0,0);
+      const target = new Date(s.examDate + 'T00:00:00');
+      const daysLeft = Math.ceil((target - todayMid) / 86400000);
+      if (daysLeft > 0) {
+        const suggested = Math.max(1, Math.ceil((s.list.length * 2) / daysLeft));
+        examEl.innerHTML = `<span class="exam-badge ${daysLeft <= 3 ? 'urgent' : ''}">⏳ ${daysLeft} nap a vizsgáig</span>
+          <span style="color:var(--muted)">Javasolt napi ismétlés (2 körhöz): <strong style="color:var(--text)">${suggested} tétel/nap</strong></span>`;
+      } else if (daysLeft === 0) {
+        examEl.innerHTML = `<span class="exam-badge urgent">🔥 Ma van a vizsga! Hajrá!</span>`;
+      } else {
+        examEl.innerHTML = `<span class="exam-badge">✅ A vizsga dátuma már elmúlt</span>`;
+      }
+    } else {
+      examEl.innerHTML = `<span style="color:var(--muted)">📅 Állíts be vizsga dátumot a visszaszámlálóhoz →</span>`;
     }
 
-    function markReviewed(id) {
-        const topic = topics.find(t => t.id === id);
-        if (topic) {
-            topic.lastReviewed = new Date().toISOString();
-            topic.reviewCount += 1;
-            dailySelection = dailySelection.filter(dId => dId !== id);
-            save();
-        }
+    // Napi adag
+    document.getElementById('limit').value = s.limit || 3;
+    const sel = s.daily.map(id => s.list.find(x => x.id === id)).filter(Boolean);
+    document.getElementById('todayBox').innerHTML = sel.length
+      ? sel.map(x => `<div class="today-card"><div><div class="title">${x.t}</div><div class="meta">${info(x).txt}</div></div><button class="btn-ok" onclick="done(${x.id})">✓ Elismételtem</button></div>`).join('')
+      : `<div class="empty">Kattints a <b>↻ Újrasorsolás</b> gombra a napi adaghoz!</div>`;
+
+    // Összes tétel
+    document.getElementById('allBox').innerHTML = s.list.length
+      ? s.list.map(x => {
+          const badge = info(x);
+          return `<div class="item ${x.ok ? '' : 'off'}"><label class="item-left"><input type="checkbox" ${x.ok ? 'checked' : ''} onchange="tog(${x.id})"><span class="title">${x.t}</span></label><span class="badge ${badge.cls}">${badge.txt}</span></div>`;
+        }).join('')
+      : `<div class="empty">Még nincs tétel felvéve ehhez a tárgyhoz.</div>`;
+
+    // Ha teljesen üres az első tárgy, töltsük elő a mintát
+    if (s.id === 'sub_1' && s.list.length === 0 && !document.getElementById('inp').value) {
+      document.getElementById('inp').value = defaultTopics;
     }
+  }
 
-    function getStatusInfo(t) {
-        if (!t.learned) return { text: 'Még nem tanult', cls: '' };
-        if (!t.lastReviewed) return { text: 'Új • Még nem ismételt', cls: 'new' };
-        
-        const date = new Date(t.lastReviewed);
-        const today = new Date();
-        const diffDays = Math.floor(Math.abs(today - date) / (1000 * 60 * 60 * 24));
-
-        if (date.toDateString() === today.toDateString()) {
-            return { text: `Ma ismételve (${t.reviewCount}x)`, cls: 'done-today' };
-        }
-        if (diffDays === 1) {
-            return { text: `Tegnap ismételve (${t.reviewCount}x)`, cls: '' };
-        }
-        return { text: `${diffDays} napja ismételve (${t.reviewCount}x)`, cls: '' };
-    }
-
-    function exportData() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ topics, dailySelection }, null, 2));
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", `tetelpulse_mentes_${new Date().toISOString().slice(0,10)}.json`);
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-    }
-
-    function importData(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const parsed = JSON.parse(e.target.result);
-                if (Array.isArray(parsed.topics)) {
-                    topics = parsed.topics;
-                    dailySelection = parsed.dailySelection || [];
-                    save();
-                }
-            } catch (err) {
-                alert("Hibás fájlformátum!");
-            }
-        };
-        reader.readAsText(file);
-    }
-
-    function clearAll() {
-        if (confirm("Biztosan törlöd az összes tételt és az eddigi statisztikákat?")) {
-            topics = [];
-            dailySelection = [];
-            save();
-        }
-    }
-
-    function render() {
-        // Progress bar frissítése
-        const learnedCount = topics.filter(t => t.learned).length;
-        const totalCount = topics.length;
-        const pct = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0;
-        document.getElementById('progressText').innerHTML = `<strong>${learnedCount}</strong> / ${totalCount} (${pct}%)`;
-        document.getElementById('progressFill').style.width = `${pct}%`;
-
-        // Mai lista
-        const todayEl = document.getElementById('todayList');
-        const selectedTopics = dailySelection
-            .map(id => topics.find(t => t.id === id))
-            .filter(Boolean);
-
-        if (selectedTopics.length === 0) {
-            todayEl.innerHTML = `<div class="empty-state">Minden mai tétel kész, vagy még nem sorsoltál.<br>Kattints a <b>↻ Újrasorsolás</b> gombra!</div>`;
-        } else {
-            todayEl.innerHTML = selectedTopics.map(t => {
-                const status = getStatusInfo(t);
-                return `
-                    <div class="today-item">
-                        <div>
-                            <div class="topic-title">${t.title}</div>
-                            <div class="today-meta">
-                                <span>${status.text}</span>
-                            </div>
-                        </div>
-                        <button class="success-btn" onclick="markReviewed(${t.id})">✓ Elismételtem</button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Összes tétel
-        const allEl = document.getElementById('allTopicsList');
-        if (topics.length === 0) {
-            allEl.innerHTML = `<div class="empty-state">Még üres a lista. Illeszd be lent a tételeket!</div>`;
-        } else {
-            allEl.innerHTML = topics.map(t => {
-                const status = getStatusInfo(t);
-                return `
-                    <div class="topic-row ${t.learned ? '' : 'unlearned'}">
-                        <label class="topic-left">
-                            <input type="checkbox" class="checkbox-custom" ${t.learned ? 'checked' : ''} onchange="toggleLearned(${t.id})">
-                            <span class="topic-title">${t.title}</span>
-                        </label>
-                        <span class="badge ${status.cls}">${status.text}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-    }
-
-    render();
+  draw();
 </script>
-
 </body>
 </html>
