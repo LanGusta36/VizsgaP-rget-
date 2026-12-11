@@ -7,168 +7,288 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #09090b;
-    --card: #141418;
-    --elevated: #1e1e24;
-    --border: #27272a;
+    --bg: #08080b;
+    --card: rgba(20, 20, 25, 0.78);
+    --elevated: rgba(34, 34, 42, 0.65);
+    --border: rgba(255, 255, 255, 0.08);
     --text: #fafafa;
     --muted: #a1a1aa;
+    --dim: #71717a;
     --accent: #6366f1;
-    --accent-hover: #4f46e5;
+    --accent-soft: rgba(99, 102, 241, 0.14);
+    --accent-border: rgba(99, 102, 241, 0.38);
+    --accent-glow: rgba(99, 102, 241, 0.22);
     --success: #10b981;
     --warning: #f59e0b;
     --fire: #f97316;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 18% -5%, var(--accent-glow) 0%, transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
     color: var(--text);
-    padding: 24px 16px 60px;
+    padding: 28px 16px 64px;
     line-height: 1.5;
+    min-height: 100vh;
+    transition: background-image 0.4s ease;
+    -webkit-font-smoothing: antialiased;
   }
+
   .wrap { max-width: 760px; margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Header */
   header {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 20px; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 22px; flex-wrap: wrap; gap: 16px;
   }
-  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 13px; }
   .logo-box {
-    width: 38px; height: 38px; border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px;
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 19px;
+    box-shadow: 0 4px 20px var(--accent-glow);
+    transition: background 0.3s, box-shadow 0.3s;
   }
-  h1 { font-size: 20px; letter-spacing: -0.02em; }
+  h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; }
   .sub { font-size: 12px; color: var(--muted); }
   .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
   .streak-pill {
     display: flex; align-items: center; gap: 6px;
     background: var(--card); border: 1px solid var(--border);
-    padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 600;
-    color: var(--muted);
+    backdrop-filter: blur(12px);
+    padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    color: var(--muted); transition: all 0.25s ease;
   }
   .streak-pill.active {
     border-color: rgba(249, 115, 22, 0.45);
-    background: rgba(249, 115, 22, 0.12);
+    background: rgba(249, 115, 22, 0.14);
     color: var(--fire);
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.18);
   }
-  .prog { min-width: 170px; }
-  .prog-txt { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 5px; }
-  .bar { height: 6px; background: var(--elevated); border-radius: 99px; overflow: hidden; }
-  .fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); width: 0%; transition: width .3s; }
 
-  /* Tabs */
+  .prog { min-width: 185px; }
+  .prog-txt { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .bar { height: 6px; background: var(--elevated); border-radius: 99px; overflow: hidden; }
+  .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    width: 0%; transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Subject Tabs */
   .tabs-bar {
     display: flex; align-items: center; gap: 8px;
-    margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px;
+    margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px;
   }
   .tab {
     background: var(--card); border: 1px solid var(--border);
     color: var(--muted); padding: 8px 14px; border-radius: 10px;
     font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
-    transition: .15s;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.18s ease;
   }
-  .tab:hover { color: var(--text); border-color: #3f3f46; }
+  .tab:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
   .tab.active {
-    background: rgba(99, 102, 241, 0.15);
-    border-color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
     color: var(--text);
+    box-shadow: 0 2px 12px var(--accent-glow);
   }
+  .tab-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .tab-add {
     background: transparent; border: 1px dashed var(--border);
-    color: var(--muted); padding: 8px 12px; border-radius: 10px;
-    font-size: 13px; cursor: pointer; white-space: nowrap;
+    color: var(--muted); padding: 8px 13px; border-radius: 10px;
+    font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    transition: 0.18s;
   }
   .tab-add:hover { color: var(--text); border-color: var(--muted); }
 
-  /* Subject Banner (Countdown) */
+  /* Exam & Theme Bar */
   .exam-bar {
     background: var(--card); border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
     border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
   }
   .exam-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
   .exam-badge {
-    background: rgba(99, 102, 241, 0.15); color: #818cf8;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent-border);
     padding: 4px 10px; border-radius: 8px; font-weight: 600;
   }
-  .exam-badge.urgent { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-  .exam-controls { display: flex; align-items: center; gap: 8px; }
-  input[type="date"] {
-    background: var(--bg); border: 1px solid var(--border); color: var(--text);
-    padding: 5px 9px; border-radius: 8px; font-size: 12px; font-family: inherit;
-    color-scheme: dark;
+  .exam-badge.urgent {
+    background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.35);
   }
+  .exam-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .color-dots {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+    padding: 5px 8px; border-radius: 8px;
+  }
+  .c-dot {
+    width: 13px; height: 13px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: transform 0.15s;
+  }
+  .c-dot:hover { transform: scale(1.2); }
+  .c-dot.sel { border-color: #fff; transform: scale(1.15); }
+
+  input[type="date"] {
+    background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); color: var(--text);
+    padding: 5px 9px; border-radius: 8px; font-size: 12px; font-family: inherit;
+    color-scheme: dark; outline: none;
+  }
+  input[type="date"]:focus { border-color: var(--accent); }
   .icon-btn {
     background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
     padding: 6px 9px; border-radius: 8px; font-size: 12px; cursor: pointer;
   }
-  .icon-btn:hover { color: var(--text); }
+  .icon-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
 
   /* Cards */
   .card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 20px; margin-bottom: 18px;
+    backdrop-filter: blur(14px);
+    border-radius: 16px; padding: 22px; margin-bottom: 18px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
   }
   .card-top {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
   }
-  .card-title { font-weight: 600; font-size: 15px; }
+  .card-title { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Filter Pills */
+  .filter-group {
+    display: inline-flex; background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border); border-radius: 9px; padding: 3px;
+  }
+  .f-btn {
+    background: transparent; color: var(--muted); border: none;
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: 0.15s;
+  }
+  .f-btn:hover { color: var(--text); }
+  .f-btn.active { background: var(--elevated); color: var(--text); font-weight: 600; }
+
   .num-box {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 5px 10px; font-size: 13px; color: var(--muted);
+    background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+    border-radius: 9px; padding: 5px 10px; font-size: 13px; color: var(--muted);
   }
   input[type="number"] {
     background: transparent; border: none; color: var(--text);
-    width: 38px; font-weight: 600; text-align: center; outline: none;
+    width: 36px; font-weight: 600; text-align: center; outline: none;
   }
+
   button {
-    border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px;
-    font-weight: 600; cursor: pointer; transition: .15s;
+    font-family: inherit; border: none; border-radius: 9px; padding: 8px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s ease;
   }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 2px 14px var(--accent-glow);
+  }
+  .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
   .btn-sec { background: var(--elevated); color: var(--muted); border: 1px solid var(--border); }
-  .btn-sec:hover { color: var(--text); }
-  .btn-ok { background: rgba(16,185,129,.15); color: var(--success); border: 1px solid rgba(16,185,129,.3); }
-  .btn-ok:hover { background: var(--success); color: #052e16; }
-  .btn-del { background: transparent; color: #ef4444; }
-  .today-card {
-    background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.35);
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  .btn-sec:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
+  .btn-ok {
+    background: rgba(16, 185, 129, 0.14); color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap;
   }
+  .btn-ok:hover { background: var(--success); color: #052e16; transform: scale(1.02); }
+  .btn-del { background: transparent; color: #ef4444; }
+  .btn-del:hover { background: rgba(239, 68, 68, 0.1); }
+
+  /* Today Items & Animations */
+  .today-card {
+    background: linear-gradient(135deg, var(--accent-soft), rgba(24, 24, 30, 0.7));
+    border: 1px solid var(--accent-border);
+    border-radius: 12px; padding: 13px 16px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .today-card:last-child { margin-bottom: 0; }
+  .today-card:hover { border-color: var(--accent); transform: translateX(2px); }
+  .today-card.completing {
+    opacity: 0;
+    transform: translateX(24px) scale(0.97);
+    border-color: var(--success);
+    background: rgba(16, 185, 129, 0.2);
+  }
+
+  /* List Items */
   .item {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 8px; border-bottom: 1px solid var(--border); gap: 10px;
+    padding: 11px 10px; border-radius: 9px;
+    border-bottom: 1px solid var(--border); gap: 10px;
+    transition: background 0.15s;
   }
+  .item:hover { background: rgba(255, 255, 255, 0.025); }
   .item:last-child { border-bottom: none; }
-  .item-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
-  .item.off .title { color: var(--muted); }
-  .title { font-size: 14px; font-weight: 500; }
+  .item-left { display: flex; align-items: center; gap: 11px; cursor: pointer; flex: 1; }
+  .item.off .title { color: var(--dim); }
+  .title { font-size: 14px; font-weight: 500; transition: color 0.15s; }
   .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
   .badge {
-    font-size: 11px; padding: 3px 9px; border-radius: 99px;
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px;
     background: var(--elevated); color: var(--muted); white-space: nowrap;
   }
-  .badge.new { background: rgba(245,158,11,.15); color: var(--warning); }
-  .badge.done { background: rgba(16,185,129,.15); color: var(--success); }
+  .badge.new { background: rgba(245, 158, 11, 0.14); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.25); }
+  .badge.done { background: rgba(16, 185, 129, 0.14); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.25); }
+
   textarea {
-    width: 100%; background: var(--bg); border: 1px solid var(--border);
-    color: var(--text); border-radius: 10px; padding: 12px;
+    width: 100%; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+    color: var(--text); border-radius: 11px; padding: 13px;
     font-family: inherit; font-size: 13px; min-height: 110px; margin-bottom: 12px;
+    outline: none; transition: border-color 0.2s;
   }
+  textarea:focus { border-color: var(--accent); }
+
   .empty {
-    text-align: center; padding: 22px; color: var(--muted); font-size: 13px;
-    border: 1px dashed var(--border); border-radius: 10px;
+    text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px;
+    border: 1px dashed var(--border); border-radius: 12px;
+    background: rgba(0, 0, 0, 0.15);
   }
+  .empty.celebrate {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.06);
+    color: #d1fae5;
+  }
+
   .footer {
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
   }
-  input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
+
+  /* Custom Checkbox */
+  input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px; border-radius: 5px;
+    border: 1.5px solid var(--dim); background: rgba(0, 0, 0, 0.4);
+    cursor: pointer; display: grid; place-content: center; flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  input[type="checkbox"]:hover { border-color: var(--accent); }
+  input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+  input[type="checkbox"]:checked::before {
+    content: "✓"; color: #fff; font-size: 12px; font-weight: 700;
+  }
+
+  @media (max-width: 560px) {
+    .today-card { flex-direction: column; align-items: flex-start; }
+    .today-card button { width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -182,50 +302,51 @@
       </div>
     </div>
     <div class="header-right">
-      <div class="streak-pill" id="streakPill" title="Egymást követő aktív napok">
+      <div class="streak-pill num" id="streakPill" title="Egymást követő aktív napok">
         🔥 <span id="streakTxt">0 nap</span>
       </div>
       <div class="prog">
-        <div class="prog-txt"><span>Megtanult tételek</span><span id="pTxt">0 / 0</span></div>
+        <div class="prog-txt"><span>Megtanult tételek</span><span class="num" id="pTxt">0 / 0</span></div>
         <div class="bar"><div class="fill" id="pFill"></div></div>
       </div>
     </div>
   </header>
 
-  <!-- Tárgyak fülsor -->
   <div class="tabs-bar" id="tabsBar"></div>
 
-  <!-- Vizsga visszaszámláló sáv -->
   <div class="exam-bar">
     <div class="exam-info" id="examInfo"></div>
     <div class="exam-controls">
+      <div class="color-dots" id="colorDots" title="Tárgy színkódja"></div>
       <input type="date" id="examDate" onchange="setExamDate(this.value)" title="Vizsga dátuma">
       <button class="icon-btn" onclick="renameSubject()" title="Tárgy átnevezése">✏️</button>
       <button class="icon-btn" onclick="deleteSubject()" title="Tárgy törlése">🗑️</button>
     </div>
   </div>
 
-  <!-- Mai adag -->
   <div class="card">
     <div class="card-top">
       <div class="card-title">🎯 Mai ismétlési adag</div>
       <div class="row">
-        <div class="num-box">Napi limit: <input type="number" id="limit" value="3" min="1" max="50" onchange="setLimit(this.value)"></div>
+        <div class="num-box">Napi limit: <input class="num" type="number" id="limit" value="3" min="1" max="50" onchange="setLimit(this.value)"></div>
         <button class="btn-primary" onclick="roll()">↻ Újrasorsolás</button>
       </div>
     </div>
     <div id="todayBox"></div>
   </div>
 
-  <!-- Tételsor -->
   <div class="card">
     <div class="card-top">
       <div class="card-title">📚 Tételsor (pipáld ki, ameddig eljutottál)</div>
+      <div class="filter-group" id="filterGroup">
+        <button class="f-btn active" onclick="setFilter('all')">Összes</button>
+        <button class="f-btn" onclick="setFilter('learned')">Tanult</button>
+        <button class="f-btn" onclick="setFilter('remaining')">Hátralévő</button>
+      </div>
     </div>
     <div id="allBox"></div>
   </div>
 
-  <!-- Hozzáadás & Mentés -->
   <div class="card">
     <div class="card-top">
       <div class="card-title">➕ Tételek hozzáadása & Mentés</div>
@@ -244,6 +365,15 @@
 </div>
 
 <script>
+  const PALETTE = [
+    { hex: '#6366f1', rgb: '99, 102, 241' },   // Indigó
+    { hex: '#a855f7', rgb: '168, 85, 247' },   // Bíbor
+    { hex: '#10b981', rgb: '16, 185, 129' },   // Smaragd
+    { hex: '#f59e0b', rgb: '245, 158, 11' },   // Borostyán
+    { hex: '#06b6d4', rgb: '6, 182, 212' },    // Cián
+    { hex: '#f43f5e', rgb: '244, 63, 94' }     // Rózsa
+  ];
+
   const defaultTopics = `1. A szolgáltatásmarketing specialitásai, a 7P
 2. Sztenderdizálás és adaptálás
 3. Minőségmenedzsment a szolgáltatásoknál
@@ -257,7 +387,9 @@
 11. Kapcsolatmarketing, belső marketing
 12. A nonbusiness szolgáltatások sajátosságai`;
 
-  // Adatstruktúra inicializálása + migráció a korábbi verzióból
+  let filterMode = 'all';
+  let hadDailyBefore = false;
+
   let state = JSON.parse(localStorage.getItem('tp_v2'));
   if (!state) {
     const oldList = JSON.parse(localStorage.getItem('tp_list')) || [];
@@ -266,14 +398,7 @@
       activeId: 'sub_1',
       streak: { count: 0, lastDate: null },
       subjects: [
-        {
-          id: 'sub_1',
-          name: 'Szolgáltatásmarketing',
-          examDate: '',
-          limit: 3,
-          list: oldList,
-          daily: oldDaily
-        }
+        { id: 'sub_1', name: 'Szolgáltatásmarketing', color: 0, examDate: '', limit: 3, list: oldList, daily: oldDaily }
       ]
     };
   }
@@ -282,21 +407,25 @@
     return state.subjects.find(s => s.id === state.activeId) || state.subjects[0];
   }
 
+  function applyTheme(colorIdx) {
+    const c = PALETTE[colorIdx || 0] || PALETTE[0];
+    const r = document.documentElement.style;
+    r.setProperty('--accent', c.hex);
+    r.setProperty('--accent-soft', `rgba(${c.rgb}, 0.14)`);
+    r.setProperty('--accent-border', `rgba(${c.rgb}, 0.38)`);
+    r.setProperty('--accent-glow', `rgba(${c.rgb}, 0.22)`);
+  }
+
   function save() {
     localStorage.setItem('tp_v2', JSON.stringify(state));
     draw();
   }
 
-  // Napi sorozat (Streak) logika
   function touchStreak() {
     const today = new Date().toDateString();
     const yesterday = new Date(Date.now() - 86400000).toDateString();
     if (state.streak.lastDate === today) return;
-    if (state.streak.lastDate === yesterday) {
-      state.streak.count += 1;
-    } else {
-      state.streak.count = 1;
-    }
+    state.streak.count = (state.streak.lastDate === yesterday) ? state.streak.count + 1 : 1;
     state.streak.lastDate = today;
   }
 
@@ -308,9 +437,9 @@
     return { cnt: 0, doneToday: false };
   }
 
-  // Tárgyak kezelése
   function switchSubject(id) {
     state.activeId = id;
+    hadDailyBefore = false;
     save();
   }
 
@@ -318,18 +447,22 @@
     const name = prompt('Új tárgy neve (pl. Vállalati pénzügyek):');
     if (!name || !name.trim()) return;
     const id = 'sub_' + Date.now();
-    state.subjects.push({ id, name: name.trim(), examDate: '', limit: 3, list: [], daily: [] });
+    const nextColor = state.subjects.length % PALETTE.length;
+    state.subjects.push({ id, name: name.trim(), color: nextColor, examDate: '', limit: 3, list: [], daily: [] });
     state.activeId = id;
+    hadDailyBefore = false;
+    save();
+  }
+
+  function setSubjectColor(idx) {
+    cur().color = idx;
     save();
   }
 
   function renameSubject() {
     const s = cur();
     const name = prompt('Tárgy új neve:', s.name);
-    if (name && name.trim()) {
-      s.name = name.trim();
-      save();
-    }
+    if (name && name.trim()) { s.name = name.trim(); save(); }
   }
 
   function deleteSubject() {
@@ -340,17 +473,10 @@
     save();
   }
 
-  function setExamDate(val) {
-    cur().examDate = val;
-    save();
-  }
+  function setExamDate(val) { cur().examDate = val; save(); }
+  function setLimit(val) { cur().limit = Math.max(1, Math.min(50, parseInt(val) || 3)); save(); }
+  function setFilter(mode) { filterMode = mode; draw(); }
 
-  function setLimit(val) {
-    cur().limit = Math.max(1, Math.min(50, parseInt(val) || 3));
-    save();
-  }
-
-  // Tételek kezelése
   function add() {
     const s = cur();
     const lines = document.getElementById('inp').value.split('\n').map(x => x.trim()).filter(Boolean);
@@ -383,18 +509,24 @@
       return dA === dB ? Math.random() - 0.5 : dA - dB;
     });
     s.daily = sorted.slice(0, n).map(x => x.id);
+    hadDailyBefore = true;
     save();
   }
 
-  function done(id) {
-    const s = cur();
-    const x = s.list.find(i => i.id === id);
-    if (!x) return;
-    x.last = new Date().toISOString();
-    x.cnt += 1;
-    s.daily = s.daily.filter(d => d !== id);
-    touchStreak();
-    save();
+  function done(id, btnEl) {
+    const card = btnEl ? btnEl.closest('.today-card') : null;
+    if (card) card.classList.add('completing');
+    setTimeout(() => {
+      const s = cur();
+      const x = s.list.find(i => i.id === id);
+      if (!x) return;
+      x.last = new Date().toISOString();
+      x.cnt += 1;
+      s.daily = s.daily.filter(d => d !== id);
+      hadDailyBefore = true;
+      touchStreak();
+      save();
+    }, 240);
   }
 
   function info(x) {
@@ -421,14 +553,8 @@
     r.onload = ev => {
       try {
         const p = JSON.parse(ev.target.result);
-        if (Array.isArray(p.subjects)) {
-          state = p;
-          save();
-        } else if (Array.isArray(p.list)) {
-          cur().list = p.list;
-          cur().daily = p.daily || [];
-          save();
-        }
+        if (Array.isArray(p.subjects)) { state = p; save(); }
+        else if (Array.isArray(p.list)) { cur().list = p.list; cur().daily = p.daily || []; save(); }
       } catch { alert('Hibás fájl!'); }
     };
     r.readAsText(f);
@@ -437,17 +563,19 @@
   function wipe() {
     const s = cur();
     if (confirm(`Törlöd a(z) "${s.name}" összes tételét?`)) {
-      s.list = []; s.daily = []; save();
+      s.list = []; s.daily = []; hadDailyBefore = false; save();
     }
   }
 
   function draw() {
     const s = cur();
+    const cIdx = s.color || 0;
+    applyTheme(cIdx);
 
-    // Streak megjelenítése
+    // Streak
     const st = getActiveStreak();
     const pill = document.getElementById('streakPill');
-    pill.className = 'streak-pill' + (st.doneToday ? ' active' : '');
+    pill.className = 'streak-pill num' + (st.doneToday ? ' active' : '');
     document.getElementById('streakTxt').textContent = `${st.cnt} nap`;
 
     // Progress bar
@@ -458,12 +586,20 @@
 
     // Fülek
     document.getElementById('tabsBar').innerHTML =
-      state.subjects.map(sub =>
-        `<button class="tab ${sub.id === s.id ? 'active' : ''}" onclick="switchSubject('${sub.id}')">${sub.name}</button>`
-      ).join('') +
+      state.subjects.map(sub => {
+        const dotHex = (PALETTE[sub.color || 0] || PALETTE[0]).hex;
+        return `<button class="tab ${sub.id === s.id ? 'active' : ''}" onclick="switchSubject('${sub.id}')">
+          <span class="tab-dot" style="background:${dotHex}"></span>${sub.name}
+        </button>`;
+      }).join('') +
       `<button class="tab-add" onclick="addSubject()">+ Új tárgy</button>`;
 
-   // Vizsga visszaszámláló + napi 1 új tétel tempó kalkulátor
+    // Színválasztó pöttyök
+    document.getElementById('colorDots').innerHTML = PALETTE.map((c, idx) =>
+      `<span class="c-dot ${idx === cIdx ? 'sel' : ''}" style="background:${c.hex}" onclick="setSubjectColor(${idx})"></span>`
+    ).join('');
+
+    // Vizsga visszaszámláló + napi 1 új tétel tempó kalkulátor
     document.getElementById('examDate').value = s.examDate || '';
     const examEl = document.getElementById('examInfo');
     if (s.examDate) {
@@ -487,7 +623,7 @@
           const rounds = Math.floor((daysLeft * (s.limit || 3)) / Math.max(1, s.list.length));
           paceText = `Minden tétel kész! A napi ${s.limit || 3} ismétléssel még <strong style="color:var(--success)">~${rounds}x körbeérsz</strong>`;
         }
-        examEl.innerHTML = `<span class="exam-badge ${daysLeft <= 3 ? 'urgent' : ''}">⏳ ${daysLeft} nap a vizsgáig</span>
+        examEl.innerHTML = `<span class="exam-badge num ${daysLeft <= 3 ? 'urgent' : ''}">⏳ ${daysLeft} nap a vizsgáig</span>
           <span style="color:var(--muted)">${paceText}</span>`;
       } else if (daysLeft === 0) {
         examEl.innerHTML = `<span class="exam-badge urgent">🔥 Ma van a vizsga! Hajrá!</span>`;
@@ -501,19 +637,47 @@
     // Napi adag
     document.getElementById('limit').value = s.limit || 3;
     const sel = s.daily.map(id => s.list.find(x => x.id === id)).filter(Boolean);
-    document.getElementById('todayBox').innerHTML = sel.length
-      ? sel.map(x => `<div class="today-card"><div><div class="title">${x.t}</div><div class="meta">${info(x).txt}</div></div><button class="btn-ok" onclick="done(${x.id})">✓ Elismételtem</button></div>`).join('')
-      : `<div class="empty">Kattints a <b>↻ Újrasorsolás</b> gombra a napi adaghoz!</div>`;
+    if (sel.length) {
+      document.getElementById('todayBox').innerHTML = sel.map(x =>
+        `<div class="today-card">
+          <div><div class="title">${x.t}</div><div class="meta">${info(x).txt}</div></div>
+          <button class="btn-ok" onclick="done(${x.id}, this)">✓ Elismételtem</button>
+        </div>`
+      ).join('');
+    } else if (hadDailyBefore && okCnt > 0) {
+      document.getElementById('todayBox').innerHTML =
+        `<div class="empty celebrate">✨ <strong>Mai adag kipipálva!</strong> Szép munka! Ha van még energiád, nyomj egy <b>↻ Újrasorsolás</b>t.</div>`;
+    } else {
+      document.getElementById('todayBox').innerHTML =
+        `<div class="empty">Kattints a <b>↻ Újrasorsolás</b> gombra a napi adaghoz!</div>`;
+    }
 
-    // Összes tétel
-    document.getElementById('allBox').innerHTML = s.list.length
-      ? s.list.map(x => {
+    // Szűrő gombok állapota
+    const fBtns = document.getElementById('filterGroup').children;
+    fBtns[0].className = 'f-btn' + (filterMode === 'all' ? ' active' : '');
+    fBtns[1].className = 'f-btn' + (filterMode === 'learned' ? ' active' : '');
+    fBtns[2].className = 'f-btn' + (filterMode === 'remaining' ? ' active' : '');
+
+    // Szűrt tételsor
+    const filtered = s.list.filter(x => {
+      if (filterMode === 'learned') return x.ok;
+      if (filterMode === 'remaining') return !x.ok;
+      return true;
+    });
+
+    document.getElementById('allBox').innerHTML = filtered.length
+      ? filtered.map(x => {
           const badge = info(x);
-          return `<div class="item ${x.ok ? '' : 'off'}"><label class="item-left"><input type="checkbox" ${x.ok ? 'checked' : ''} onchange="tog(${x.id})"><span class="title">${x.t}</span></label><span class="badge ${badge.cls}">${badge.txt}</span></div>`;
+          return `<div class="item ${x.ok ? '' : 'off'}">
+            <label class="item-left">
+              <input type="checkbox" ${x.ok ? 'checked' : ''} onchange="tog(${x.id})">
+              <span class="title">${x.t}</span>
+            </label>
+            <span class="badge ${badge.cls}">${badge.txt}</span>
+          </div>`;
         }).join('')
-      : `<div class="empty">Még nincs tétel felvéve ehhez a tárgyhoz.</div>`;
+      : `<div class="empty">${s.list.length ? 'Nincs a szűrésnek megfelelő tétel.' : 'Még nincs tétel felvéve ehhez a tárgyhoz.'}</div>`;
 
-    // Ha teljesen üres az első tárgy, töltsük elő a mintát
     if (s.id === 'sub_1' && s.list.length === 0 && !document.getElementById('inp').value) {
       document.getElementById('inp').value = defaultTopics;
     }
