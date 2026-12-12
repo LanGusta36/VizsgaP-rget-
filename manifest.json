@@ -1,9 +1,9 @@
 {
-  "name": "TételPulse",
-  "short_name": "TételPulse",
+  "name": "TetelPulse",
+  "short_name": "TetelPulse",
   "description": "Prioritás-alapú napi tételismétlő",
-  "start_url": "/tetelpulse/",
-  "scope": "/tetelpulse/",
+  "start_url": "/TetelPulse/",
+  "scope": "/TetelPulse/",
   "display": "standalone",
   "background_color": "#08080b",
   "theme_color": "#08080b",
