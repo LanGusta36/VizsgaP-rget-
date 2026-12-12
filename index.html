@@ -39,7 +39,7 @@
       radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 22px 22px;
     color: var(--text);
-    padding: 24px 16px 64px;
+    padding: 24px 16px 40px;
     line-height: 1.5;
     min-height: 100vh;
     transition: background-image 0.4s ease;
@@ -293,6 +293,30 @@
     margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
   }
 
+  /* Author Signature */
+  .credits {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .credits span {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .credits-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
   input[type="checkbox"] {
     appearance: none; -webkit-appearance: none;
     width: 20px; height: 20px; border-radius: 6px; margin-top: 1px;
@@ -324,7 +348,7 @@
 
   /* Mobile Optimization */
   @media (max-width: 600px) {
-    body { padding: 18px 12px 48px; }
+    body { padding: 18px 12px 36px; }
     .card { padding: 16px; border-radius: 14px; }
     header { align-items: stretch; gap: 12px; }
     .header-right { justify-content: space-between; width: 100%; }
@@ -425,6 +449,11 @@
       <button class="btn-del" onclick="wipe()">🗑 Tárgy tételeinek törlése</button>
     </div>
   </div>
+
+  <footer class="credits">
+    <div class="credits-dot"></div>
+    <div>TételPulse • Készítette: <span>Mezei Róbert</span></div>
+  </footer>
 </div>
 
 <!-- Cloud Sync Modal -->
