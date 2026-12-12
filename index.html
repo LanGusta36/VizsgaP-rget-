@@ -169,6 +169,7 @@
     background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
     padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
   }
+  .icon-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
 
   /* Cards */
   .card {
@@ -237,17 +238,33 @@
     border-color: var(--success); background: rgba(16, 185, 129, 0.2);
   }
 
-  /* List Items */
+  /* List Items & Row Actions */
   .item {
     display: flex; justify-content: space-between; align-items: center;
     padding: 12px 8px; border-radius: 9px;
     border-bottom: 1px solid var(--border); gap: 10px;
   }
+  .item:hover { background: rgba(255, 255, 255, 0.025); }
   .item:last-child { border-bottom: none; }
   .item-left { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; flex: 1; }
   .item.off .title { color: var(--dim); }
   .title { font-size: 14px; font-weight: 500; line-height: 1.4; }
   .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .item-right {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+  .mini-act {
+    background: transparent; border: 1px solid transparent; color: var(--dim);
+    padding: 4px 7px; border-radius: 7px; font-size: 12px; line-height: 1;
+    cursor: pointer; transition: 0.15s;
+  }
+  .mini-act:hover {
+    background: var(--elevated); border-color: var(--border); color: var(--text);
+  }
+  .mini-act.del:hover {
+    background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); color: #f87171;
+  }
 
   .badge {
     font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 99px;
@@ -286,7 +303,7 @@
   input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
   input[type="checkbox"]:checked::before { content: "✓"; color: #fff; font-size: 13px; font-weight: 700; }
 
-  /* Cloud Modal */
+  /* Modals */
   .modal-bg {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
@@ -323,8 +340,9 @@
     .f-btn { flex: 1; text-align: center; padding: 7px 6px; }
     .today-card { flex-direction: column; align-items: stretch; gap: 12px; }
     .today-card button { width: 100%; padding: 11px; font-size: 14px; }
-    .item { align-items: flex-start; flex-direction: column; gap: 6px; }
-    .badge { align-self: flex-start; margin-left: 32px; }
+    .item { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .item-right { margin-left: 32px; width: calc(100% - 32px); justify-content: space-between; }
+    .mini-act { padding: 6px 9px; font-size: 13px; background: rgba(255,255,255,0.03); }
     .card > .btn-primary { width: 100%; padding: 11px; }
     .footer { flex-direction: column; }
     .footer .row { width: 100%; }
@@ -433,6 +451,21 @@
   </div>
 </div>
 
+<!-- Edit Item Modal -->
+<div class="modal-bg" id="editModal" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal">
+    <h3>✏️ Tétel szerkesztése</h3>
+    <p>Módosítsd a tétel címét vagy sorszámát:</p>
+    <div class="field">
+      <input type="text" id="editInp" onkeydown="if(event.key==='Enter')saveEdit()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveEdit()">✓ Mentés</button>
+      <button class="btn-sec" onclick="closeEditModal()">Mégse</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const PALETTE = [
     { hex: '#6366f1', rgb: '99, 102, 241' },
@@ -450,7 +483,7 @@
 5. A kapacitások marketingje
 6. Folyamatok menedzselése
 7. A frontvonal marketingje
-8. Panaszok kezelése,
+8. Panaszok kezelése
 9. Aktív ügyfélpolitika
 10. Tárgyiasítás
 11. Kapcsolatmarketing, belső marketing
@@ -459,6 +492,7 @@
   let filterMode = 'all';
   let hadDailyBefore = false;
   let syncTimer = null;
+  let editingId = null;
 
   let syncCfg = JSON.parse(localStorage.getItem('tp_sync')) || { binId: '', apiKey: '' };
 
@@ -630,6 +664,43 @@
       }
     });
     document.getElementById('inp').value = '';
+    save();
+  }
+
+  function openEditModal(id) {
+    const x = cur().list.find(i => i.id === id);
+    if (!x) return;
+    editingId = id;
+    const inp = document.getElementById('editInp');
+    inp.value = x.t;
+    document.getElementById('editModal').classList.add('open');
+    setTimeout(() => inp.focus(), 50);
+  }
+
+  function closeEditModal() {
+    editingId = null;
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  function saveEdit() {
+    if (editingId === null) return;
+    const val = document.getElementById('editInp').value.trim();
+    if (!val) return;
+    const x = cur().list.find(i => i.id === editingId);
+    if (x) {
+      x.t = val;
+      save();
+    }
+    closeEditModal();
+  }
+
+  function delItem(id) {
+    const s = cur();
+    const x = s.list.find(i => i.id === id);
+    if (!x) return;
+    if (!confirm(`Törlöd ezt a tételt?\n"${x.t}"`)) return;
+    s.list = s.list.filter(i => i.id !== id);
+    s.daily = s.daily.filter(d => d !== id);
     save();
   }
 
@@ -809,7 +880,13 @@
               <input type="checkbox" ${x.ok ? 'checked' : ''} onchange="tog(${x.id})">
               <span class="title">${x.t}</span>
             </label>
-            <span class="badge ${badge.cls}">${badge.txt}</span>
+            <div class="item-right">
+              <span class="badge ${badge.cls}">${badge.txt}</span>
+              <div class="row" style="gap:4px;">
+                <button class="mini-act" onclick="openEditModal(${x.id})" title="Tétel szerkesztése">✏️</button>
+                <button class="mini-act del" onclick="delItem(${x.id})" title="Tétel törlése">🗑️</button>
+              </div>
+            </div>
           </div>`;
         }).join('')
       : `<div class="empty">${s.list.length ? 'Nincs a szűrésnek megfelelő tétel.' : 'Még nincs tétel felvéve ehhez a tárgyhoz.'}</div>`;
@@ -823,35 +900,7 @@
   if (syncCfg.binId && syncCfg.apiKey) {
     pullCloud(true);
   }
-</script>
-  <script>
-  (function() {
-    const c = document.createElement('canvas');
-    c.width = 180; c.height = 180;
-    const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 180, 180);
-    g.addColorStop(0, '#6366f1');
-    g.addColorStop(1, '#a855f7');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, 180, 180, 40);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(101, 28); ctx.lineTo(45, 101); ctx.lineTo(87, 101);
-    ctx.lineTo(79, 152); ctx.lineTo(135, 79); ctx.lineTo(93, 79);
-    ctx.closePath();
-    ctx.fill();
-    const pngUrl = c.toDataURL('image/png');
-    ['apple-touch-icon', 'icon'].forEach(rel => {
-      const link = document.createElement('link');
-      link.rel = rel;
-      link.href = pngUrl;
-      document.head.appendChild(link);
-    });
-  })();
-</script>
-  <script>
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }
