@@ -281,7 +281,7 @@
   }
 
   .empty {
-    text-align: center; padding: 24px 16px; color: var(--muted); font-size: 13px;
+    text-align: center; padding: 18px 16px; color: var(--muted); font-size: 13px;
     border: 1px dashed var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.15);
   }
   .empty.celebrate {
@@ -388,14 +388,14 @@
   </div>
 
   <div class="card">
-    <div class="card-top">
+    <div class="card-top" style="margin-bottom:0;">
       <div class="card-title">🎯 Mai ismétlési adag</div>
       <div class="row">
         <div class="num-box"><span>Napi limit:</span> <input class="num" type="number" id="limit" value="3" min="1" max="50" onchange="setLimit(this.value)"></div>
         <button class="btn-primary" onclick="roll()">↻ Újrasorsolás</button>
       </div>
     </div>
-    <div id="todayBox"></div>
+    <div id="todayBox" style="margin-top:16px; display:none;"></div>
   </div>
 
   <div class="card">
@@ -728,6 +728,13 @@
     save();
   }
 
+  function clearDaily() {
+    const s = cur();
+    s.daily = [];
+    hadDailyBefore = false;
+    save();
+  }
+
   function done(id, btnEl) {
     const card = btnEl ? btnEl.closest('.today-card') : null;
     if (card) card.classList.add('completing');
@@ -846,19 +853,25 @@
 
     document.getElementById('limit').value = s.limit || 3;
     const sel = s.daily.map(id => s.list.find(x => x.id === id)).filter(Boolean);
+    const todayBox = document.getElementById('todayBox');
     if (sel.length) {
-      document.getElementById('todayBox').innerHTML = sel.map(x =>
+      todayBox.style.display = 'block';
+      todayBox.innerHTML = sel.map(x =>
         `<div class="today-card">
           <div><div class="title">${x.t}</div><div class="meta">${info(x).txt}</div></div>
           <button class="btn-ok" onclick="done(${x.id}, this)">✓ Elismételtem</button>
         </div>`
-      ).join('');
+      ).join('') +
+      `<div style="text-align:right; margin-top:8px;">
+        <button class="mini-act" onclick="clearDaily()" style="font-size:12px;">✕ Napi lista kiürítése</button>
+      </div>`;
     } else if (hadDailyBefore && okCnt > 0) {
-      document.getElementById('todayBox').innerHTML =
-        `<div class="empty celebrate">✨ <strong>Mai adag kipipálva!</strong> Szép munka! Ha van még energiád, nyomj egy <b>↻ Újrasorsolás</b>t.</div>`;
+      todayBox.style.display = 'block';
+      todayBox.innerHTML =
+        `<div class="empty celebrate">✨ <strong>Mai adag kipipálva!</strong> Szép munka!</div>`;
     } else {
-      document.getElementById('todayBox').innerHTML =
-        `<div class="empty">Kattints a <b>↻ Újrasorsolás</b> gombra a napi adaghoz!</div>`;
+      todayBox.style.display = 'none';
+      todayBox.innerHTML = '';
     }
 
     const fBtns = document.getElementById('filterGroup').children;
