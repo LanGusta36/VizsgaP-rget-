@@ -1,0 +1,19 @@
+{
+  "name": "TételPulse",
+  "short_name": "TételPulse",
+  "description": "Prioritás-alapú napi tételismétlő",
+  "start_url": "/tetelpulse/",
+  "scope": "/tetelpulse/",
+  "display": "standalone",
+  "background_color": "#08080b",
+  "theme_color": "#08080b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
