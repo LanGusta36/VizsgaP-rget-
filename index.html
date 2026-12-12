@@ -822,5 +822,32 @@
     pullCloud(true);
   }
 </script>
+  <script>
+  (function() {
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 180, 180);
+    g.addColorStop(0, '#6366f1');
+    g.addColorStop(1, '#a855f7');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 180, 180, 40);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(101, 28); ctx.lineTo(45, 101); ctx.lineTo(87, 101);
+    ctx.lineTo(79, 152); ctx.lineTo(135, 79); ctx.lineTo(93, 79);
+    ctx.closePath();
+    ctx.fill();
+    const pngUrl = c.toDataURL('image/png');
+    ['apple-touch-icon', 'icon'].forEach(rel => {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = pngUrl;
+      document.head.appendChild(link);
+    });
+  })();
+</script>
 </body>
 </html>
