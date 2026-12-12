@@ -1,9 +1,9 @@
 const CACHE_NAME = 'tetelpulse-v1';
 const ASSETS = [
-  '/tetelpulse/',
-  '/tetelpulse/index.html',
-  '/tetelpulse/manifest.json',
-  '/tetelpulse/icon.png'
+  '/TetelPulse/',
+  '/TetelPulse/index.html',
+  '/TetelPulse/manifest.json',
+  '/TetelPulse/icon.png'
 ];
 
 self.addEventListener('install', e => {
